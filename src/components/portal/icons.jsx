@@ -423,6 +423,16 @@ const PATHS = {
       <path d="M2.9 15.3l1.6-1.7 1.8 1.5M17.7 15.1l1.8-1.5 1.6 1.7" />
     </>
   ),
+  // Night house - a two-storey house with one lit window and a low moon (Second Breath plan)
+  nighthouse: (
+    <>
+      <path d="M4 20.5V10.2L12 4.5l8 5.7v10.3" />
+      <path d="M2.5 20.5h19" />
+      <rect x="13.6" y="12" width="3" height="3" fill="currentColor" stroke="none" />
+      <path d="M9.6 20.5v-4.6h2.8v4.6" />
+      <path d="M20.4 3.4a2.4 2.4 0 1 0 1.1 3.3 1.9 1.9 0 0 1-1.1-3.3Z" />
+    </>
+  ),
 };
 
 export default function Icon({ name, size = 18, strokeWidth = 1.6, className, ...rest }) {

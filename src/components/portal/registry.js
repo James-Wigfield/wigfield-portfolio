@@ -83,6 +83,7 @@ import BaristaGuide from './modules/barista/BaristaGuide';
 import SpectaSelecta from './modules/specta-selecta/SpectaSelecta';
 import MemoryRoomsPlan from './modules/memory-rooms-plan/MemoryRoomsPlan';
 import DreamRoomsPlan from './modules/dream-rooms-plan/DreamRoomsPlan';
+import HouseHorrorPlan from './modules/house-horror-plan/HouseHorrorPlan';
 import DevSetup from './modules/dev-setup/DevSetup';
 import Resume from './modules/resume/Resume';
 import SkippersForms from './modules/skippers/SkippersForms';
@@ -420,6 +421,14 @@ export const MODULES = [
     icon: 'moon',
     group: 'Personal',
     component: DreamRoomsPlan,
+  },
+  {
+    // Plan + build prompt for a first-person horror game set in the house (Unreal 5.8). Deep-linked: /portal/house-horror-plan/<tab>.
+    id: 'house-horror-plan',
+    label: 'Second Breath · Plan',
+    icon: 'nighthouse',
+    group: 'Personal',
+    component: HouseHorrorPlan,
   },
   {
     // Home-PC dev workflow plan (layout, start-dev launch, mouse, terminal). Deep-linked: /portal/dev-setup/<tab>.
