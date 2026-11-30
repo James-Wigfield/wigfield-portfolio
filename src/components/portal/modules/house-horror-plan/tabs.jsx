@@ -684,11 +684,12 @@ export function More() {
       <figure className="hhp-board">
         <figcaption className="hhp-board__slate">
           <span className="hhp-board__id">Idea {IDEAS.indexOf(idea) + 1} · {idea.label} · {idea.whose}</span>
-          <span className="hhp-board__tag">{id === 'palace' ? 'Diagram' : 'Sketch'}</span>
+          <span className="hhp-board__tag">{id === 'penthouse' ? 'Look test · Blender Cycles' : id === 'palace' ? 'Diagram' : 'Sketch'}</span>
         </figcaption>
         <div className="hhp-board__frame">
           <Art />
         </div>
+        {idea.cap && <p className="hhp-board__cap">{idea.cap}</p>}
       </figure>
       <div className="hhp-idea">
         <p className="hhp-idea__hook">{idea.hook}</p>

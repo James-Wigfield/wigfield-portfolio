@@ -3,6 +3,7 @@ import playImg from './look-play.webp';
 import sheetImg from './look-sheet.webp';
 import hideImg from './look-hide.webp';
 import titleImg from './look-title.webp';
+import penthouseImg from './look-penthouse.webp';
 
 /* ============================================================================
    HOUSE HORROR · PLAN — the boards (pre-production frames).
@@ -137,65 +138,9 @@ export function TitleScreen({ title = 'Second Breath' }) {
 
 /* ── the three more ideas ───────────────────────────────────────────────── */
 
-/* A · penthouse: the open-plan living at the top of a tower, rain on glass */
+/* A · penthouse: a Cycles render of the real upstairs living room above a procedural city */
 export function Penthouse() {
-  const id = useNs();
-  const lights = Array.from({ length: 260 }, (_, i) => {
-    const x = (i * 131.7) % 1100 + 50;
-    const y = 334 + ((i * 71.3) % 44);
-    const warm = i % 7 === 0;
-    return { x, y, r: 0.8 + ((i * 17) % 10) / 10, c: warm ? C.warm : i % 23 === 0 ? '#e0607e' : '#a8c4e6', o: 0.25 + ((i * 29) % 60) / 100 };
-  });
-  const towers = [[140, 230, 54], [230, 270, 40], [330, 190, 70], [460, 250, 46], [760, 210, 64], [880, 260, 44], [990, 175, 80], [1100, 240, 50]];
-  const drops = Array.from({ length: 70 }, (_, i) => ({ x: (i * 83.1) % W, y: (i * 47.9) % 330 + 20, l: 8 + (i % 5) * 7 }));
-  return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="hhp-art" role="img" aria-label="The house's upstairs living room at the top of a tower: a rain-streaked glass wall, a city far below in fog, warm lamps inside.">
-      <defs>
-        <linearGradient id={`${id}-sky`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#070b12" />
-          <stop offset="0.55" stopColor="#14202c" />
-          <stop offset="1" stopColor="#1d2a33" />
-        </linearGradient>
-        <linearGradient id={`${id}-haze`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#3a4a58" stopOpacity="0" />
-          <stop offset="1" stopColor="#c08850" stopOpacity="0.28" />
-        </linearGradient>
-        <radialGradient id={`${id}-lamp`} cx="50%" cy="50%" r="50%">
-          <stop offset="0" stopColor={C.warmHi} stopOpacity="0.55" />
-          <stop offset="1" stopColor={C.warm} stopOpacity="0" />
-        </radialGradient>
-        <filter id={`${id}-b2`}><feGaussianBlur stdDeviation="1.2" /></filter>
-        <filter id={`${id}-b8`}><feGaussianBlur stdDeviation="8" /></filter>
-      </defs>
-      <rect width={W} height={H} fill={`url(#${id}-sky)`} />
-      {/* far towers in fog */}
-      {towers.map(([x, top, w], i) => (
-        <g key={i} filter={`url(#${id}-b2)`}>
-          <rect x={x - w / 2} y={top} width={w} height={H - top} fill="#0c141c" opacity="0.92" />
-          {Array.from({ length: 10 }, (_, k) => (
-            <rect key={k} x={x - w / 2 + 6 + ((k * 13) % (w - 12))} y={top + 12 + k * 18} width="3" height="2" fill={k % 4 ? '#8fb0d6' : C.warm} opacity="0.5" />
-          ))}
-        </g>
-      ))}
-      <rect y="280" width={W} height="222" fill={`url(#${id}-haze)`} />
-      {lights.map((l, i) => <circle key={i} cx={l.x} cy={l.y} r={l.r} fill={l.c} opacity={l.o} />)}
-      {/* the glass wall: mullions + rain */}
-      {[0, 300, 600, 900, 1200].map((x) => <rect key={x} x={x - 7} y="0" width="14" height="380" fill="#05070a" />)}
-      <rect y="0" width={W} height="16" fill="#05070a" />
-      {drops.map((d, i) => <line key={i} x1={d.x} y1={d.y} x2={d.x + 1.5} y2={d.y + d.l} stroke="#b9cbe0" strokeOpacity="0.28" strokeWidth="1.2" />)}
-      {/* inside: the floor, the island, the sofa, two lamps */}
-      <rect y="380" width={W} height="122" fill="#0d0b09" />
-      <polygon points="0,380 1200,380 1200,392 0,392" fill="#16120e" />
-      <ellipse cx="330" cy="392" rx="240" ry="60" fill={`url(#${id}-lamp)`} />
-      <rect x="180" y="398" width="300" height="44" fill="#1a140f" />
-      <rect x="180" y="398" width="300" height="5" fill={C.warm} opacity="0.4" />
-      <path d="M770 452 h300 v-40 c0 -14 -10 -22 -24 -22 h-252 c-14 0 -24 8 -24 22 z" fill="#14100c" />
-      <line x1="300" y1="300" x2="300" y2="396" stroke="#0d0b09" strokeWidth="2" />
-      <ellipse cx="300" cy="300" rx="26" ry="10" fill={C.warmHi} opacity="0.9" />
-      <ellipse cx="300" cy="316" rx="80" ry="50" fill={`url(#${id}-lamp)`} filter={`url(#${id}-b8)`} />
-      <Finish id={id} vignette={0.7} grain={0.1} />
-    </svg>
-  );
+  return <img src={penthouseImg} width={PW} height={PH} alt="Look test: the real upstairs living room at night, kitchen island on the left and dining table on the right, the glass wall looking out over a city of lit towers below a violet sky, one magenta sign." className="hhp-still hhp-plate" />;
 }
 
 /* B · house music: the plan as an instrument, rooms as reverbs */

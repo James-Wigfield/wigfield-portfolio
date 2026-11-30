@@ -40,6 +40,9 @@ ap.add_argument("--save", default="")
 a = ap.parse_args(argv)
 SCR = Path(a.scratch)
 STREET = a.shot in ("street", "title")
+PENT = a.shot == "penthouse"
+if PENT:
+    a.trees = 0
 REPORT = {"shot": a.shot}
 random.seed(7)
 
@@ -412,7 +415,7 @@ for k, (x, y) in enumerate(placed):
 REPORT["trees"] = len(placed)
 
 # a few fallen trunks in the clearing's edge
-for k in range(0 if (SHEET or STREET) else 10):
+for k in range(0 if (SHEET or STREET or PENT) else 10):
     ang = rnd.uniform(0, 2 * math.pi)
     rr = rnd.uniform(16, 40)
     x, y = HC.x + math.cos(ang) * rr, HC.y + math.sin(ang) * rr * 1.3
@@ -1027,6 +1030,286 @@ elif a.shot == "hide":
     exposure = 2.1
     if a.figure:
         figure((0.98, -7.75, floor_z), (2.2, -8.6, 0), 2.15)
+
+
+
+def build_city():
+    """Level 88: the upper floor of the house at the top of a tower, a city 320 m below.
+    Towers are boxes with window grids lit in world space, so every floor is 3.5 m high
+    whatever the box size. A sodium street grid glows through low smog; a cloud ceiling
+    is lit from below; one magenta sign. Restraint over neon."""
+    rc = random.Random(88)
+    STREET_Z = -320.0
+
+    # facade material: world-aligned window grid, a random share lit, warm or cool per tower
+    m, nt = mat("hh_facade")
+    N, L = nt.nodes, nt.links
+    out = N.new("ShaderNodeOutputMaterial")
+    bs = N.new("ShaderNodeBsdfPrincipled")
+    bs.inputs["Base Color"].default_value = (0.012, 0.014, 0.018, 1)
+    bs.inputs["Roughness"].default_value = 0.25
+    bs.inputs["Metallic"].default_value = 0.6
+    geo = N.new("ShaderNodeNewGeometry")
+    sepP = N.new("ShaderNodeSeparateXYZ")
+    sepN = N.new("ShaderNodeSeparateXYZ")
+    L.new(geo.outputs["Position"], sepP.inputs["Vector"])
+    L.new(geo.outputs["Normal"], sepN.inputs["Vector"])
+
+    def mnode(op, a1, b1=None):
+        n = N.new("ShaderNodeMath")
+        n.operation = op
+        for i, v in enumerate((a1, b1)):
+            if v is None:
+                continue
+            if isinstance(v, (int, float)):
+                n.inputs[i].default_value = v
+            else:
+                L.new(v, n.inputs[i])
+        return n.outputs[0]
+
+    ax = mnode("ABSOLUTE", sepN.outputs["X"])
+    ay = mnode("ABSOLUTE", sepN.outputs["Y"])
+    az = mnode("ABSOLUTE", sepN.outputs["Z"])
+    horiz = mnode("ADD", mnode("MULTIPLY", sepP.outputs["X"], ay), mnode("MULTIPLY", sepP.outputs["Y"], ax))
+    # one cell per window: 3 m wide, 3.5 m floors; a window inset in each cell; ~30 % lit at random
+    cu = mnode("DIVIDE", horiz, 3.0)
+    cv = mnode("DIVIDE", sepP.outputs["Z"], 3.5)
+    fu = mnode("FRACT", cu)
+    fv = mnode("FRACT", cv)
+    inset = mnode("MULTIPLY", mnode("MULTIPLY", mnode("GREATER_THAN", fu, 0.14), mnode("LESS_THAN", fu, 0.86)),
+                  mnode("MULTIPLY", mnode("GREATER_THAN", fv, 0.22), mnode("LESS_THAN", fv, 0.82)))
+    cell = N.new("ShaderNodeCombineXYZ")
+    L.new(mnode("FLOOR", cu), cell.inputs["X"])
+    L.new(mnode("FLOOR", cv), cell.inputs["Y"])
+    rnd_attr = N.new("ShaderNodeAttribute")
+    rnd_attr.attribute_name = "tower_rnd"
+    L.new(mnode("MULTIPLY", rnd_attr.outputs["Fac"], 977.0), cell.inputs["Z"])
+    wn = N.new("ShaderNodeTexWhiteNoise")
+    wn.noise_dimensions = "3D"
+    L.new(cell.outputs["Vector"], wn.inputs["Vector"])
+    lit = mnode("GREATER_THAN", wn.outputs["Value"], 0.885)
+    # uneven brightness: some windows a dim lamp, some a bright office panel
+    level = mnode("ADD", 0.25, mnode("MULTIPLY", mnode("FRACT", mnode("MULTIPLY", wn.outputs["Value"], 37.0)), 1.6))
+    notmortar = inset
+    walls = mnode("SUBTRACT", 1.0, mnode("GREATER_THAN", az, 0.5))
+    mask = mnode("MULTIPLY", mnode("MULTIPLY", lit, notmortar), walls)
+    oi = N.new("ShaderNodeAttribute")
+    oi.attribute_name = "tower_rnd"
+    ramp = N.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].position = 0.0
+    ramp.color_ramp.elements[0].color = (1.0, 0.72, 0.42, 1)
+    ramp.color_ramp.elements[1].position = 1.0
+    ramp.color_ramp.elements[0].position = 0.45
+    ramp.color_ramp.elements[1].position = 0.55
+    ramp.color_ramp.elements[1].color = (0.62, 0.8, 1.0, 1)
+    L.new(oi.outputs["Fac"], ramp.inputs["Fac"])
+    L.new(ramp.outputs["Color"], bs.inputs["Emission Color"])
+    strength = mnode("MULTIPLY", mnode("MULTIPLY", mask, level), 3.4)
+    L.new(strength, bs.inputs["Emission Strength"])
+    L.new(bs.outputs[0], out.inputs[0])
+    facade = m
+
+    red = simple_mat("hh_warning", (1, 0.1, 0.05), 0.4)
+    red.node_tree.nodes.get("Principled BSDF").inputs["Emission Color"].default_value = (1, 0.08, 0.04, 1)
+    red.node_tree.nodes.get("Principled BSDF").inputs["Emission Strength"].default_value = 60
+
+    verts, faces, rnds, lamps = [], [], [], []
+    cube = [(-1, -1, -1), (1, -1, -1), (1, 1, -1), (-1, 1, -1), (-1, -1, 1), (1, -1, 1), (1, 1, 1), (-1, 1, 1)]
+    quads = [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
+    n_towers = 0
+    for gx in range(-60, 61):
+        for gy in range(1, 82):
+            x = gx * 62 + rc.uniform(-18, 18) + 5
+            y = gy * 62 + rc.uniform(-18, 18) + 20
+            if math.hypot(x - 5, y) < 90:
+                continue
+            w = rc.uniform(22, 58) / 2
+            d = rc.uniform(22, 58) / 2
+            dist = math.hypot(x - 5, y)
+            mega = rc.random() < 0.05 and dist > 420
+            # most rooftops sit just below the penthouse floor, so the city spreads out under you
+            h = rc.uniform(330, 560) if mega else (rc.uniform(200, 312) if rc.random() < 0.7 else rc.uniform(70, 200))
+            k = len(verts)
+            for cx, cy, cz in cube:
+                verts.append((x + cx * w, y + cy * d, STREET_Z + (cz + 1) * h / 2))
+            for q in quads:
+                faces.append(tuple(k + i for i in q))
+            r = rc.random()
+            rnds.extend([r] * 6)
+            n_towers += 1
+            if mega:
+                lamps.append((x, y, STREET_Z + h + 1.5))
+    tm = bpy.data.meshes.new("hh_city")
+    tm.from_pydata(verts, [], faces)
+    tm.update()
+    attr = tm.attributes.new("tower_rnd", "FLOAT", "FACE")
+    attr.data.foreach_set("value", rnds)
+    city = bpy.data.objects.new("hh_city", tm)
+    city.data.materials.append(facade)
+    coll.objects.link(city)
+    lm = bpy.data.meshes.new("hh_warning_lamps")
+    lv, lf = [], []
+    for (x, y, z) in lamps:
+        k = len(lv)
+        for cx, cy, cz in cube:
+            lv.append((x + cx * 1.2, y + cy * 1.2, z + cz * 1.2))
+        for q in quads:
+            lf.append(tuple(k + i for i in q))
+    lm.from_pydata(lv, [], lf)
+    lamp_o = bpy.data.objects.new("hh_warning_lamps", lm)
+    lamp_o.data.materials.append(red)
+    coll.objects.link(lamp_o)
+    REPORT["towers"] = n_towers
+
+    # the street grid far below, sodium-lit
+    sg, nt2 = mat("hh_streets")
+    N2, L2 = nt2.nodes, nt2.links
+    o2 = N2.new("ShaderNodeOutputMaterial")
+    em = N2.new("ShaderNodeEmission")
+    em.inputs["Color"].default_value = (1.0, 0.52, 0.18, 1)
+    g2 = N2.new("ShaderNodeNewGeometry")
+    sp2 = N2.new("ShaderNodeSeparateXYZ")
+    L2.new(g2.outputs["Position"], sp2.inputs["Vector"])
+
+    def m2(op, a1, b1=None):
+        n = N2.new("ShaderNodeMath")
+        n.operation = op
+        for i, v in enumerate((a1, b1)):
+            if v is None:
+                continue
+            if isinstance(v, (int, float)):
+                n.inputs[i].default_value = v
+            else:
+                L2.new(v, n.inputs[i])
+        return n.outputs[0]
+
+    def line(coord):
+        f = m2("FRACT", m2("DIVIDE", coord, 62.0))
+        return m2("LESS_THAN", m2("ABSOLUTE", m2("SUBTRACT", f, 0.5)), 0.06)
+
+    streets = m2("MAXIMUM", line(m2("ADD", sp2.outputs["X"], 26.0)), line(m2("ADD", sp2.outputs["Y"], 11.0)))
+    L2.new(m2("MULTIPLY", streets, 5.0), em.inputs["Strength"])
+    L2.new(em.outputs[0], o2.inputs[0])
+    bpy.ops.mesh.primitive_plane_add(size=1, location=(5, 2600, STREET_Z + 0.2))
+    plane = bpy.context.active_object
+    plane.scale = (9000, 5400, 1)
+    plane.data.materials.append(sg)
+
+    # one magenta sign, mid distance, on a tower face toward us
+    sign = simple_mat("hh_sign", (0.9, 0.1, 0.5), 0.4)
+    sign.node_tree.nodes.get("Principled BSDF").inputs["Emission Color"].default_value = (1.0, 0.12, 0.55, 1)
+    sign.node_tree.nodes.get("Principled BSDF").inputs["Emission Strength"].default_value = 22
+    bpy.ops.mesh.primitive_plane_add(size=1, location=(-150, 470, 26), rotation=(math.radians(90), 0, math.radians(4)))
+    sg_o = bpy.context.active_object
+    sg_o.scale = (6, 30, 1)
+    sg_o.data.materials.append(sign)
+
+    # smog and a cloud ceiling: one volume beyond the balcony, glowing amber low down
+    vm, nt3 = mat("hh_smog")
+    N3, L3 = nt3.nodes, nt3.links
+    o3 = N3.new("ShaderNodeOutputMaterial")
+    pv = N3.new("ShaderNodeVolumePrincipled")
+    pv.inputs["Color"].default_value = (0.55, 0.5, 0.55, 1)
+    pv.inputs["Emission Color"].default_value = (1.0, 0.42, 0.16, 1)
+    g3 = N3.new("ShaderNodeNewGeometry")
+    sp3 = N3.new("ShaderNodeSeparateXYZ")
+    L3.new(g3.outputs["Position"], sp3.inputs["Vector"])
+
+    def m3(op, a1, b1=None):
+        n = N3.new("ShaderNodeMath")
+        n.operation = op
+        for i, v in enumerate((a1, b1)):
+            if v is None:
+                continue
+            if isinstance(v, (int, float)):
+                n.inputs[i].default_value = v
+            else:
+                L3.new(v, n.inputs[i])
+        return n.outputs[0]
+
+    above = m3("SUBTRACT", sp3.outputs["Z"], STREET_Z)
+    low = m3("EXPONENT", m3("MULTIPLY", m3("MAXIMUM", above, 0.0), -1 / 110.0))
+    nz = N3.new("ShaderNodeTexNoise")
+    nz.inputs["Scale"].default_value = 0.004
+    nz.inputs["Detail"].default_value = 4
+    L3.new(g3.outputs["Position"], nz.inputs["Vector"])
+    cloud = m3("MULTIPLY", m3("MULTIPLY", m3("GREATER_THAN", sp3.outputs["Z"], 140.0), m3("LESS_THAN", sp3.outputs["Z"], 260.0)), m3("MAXIMUM", m3("SUBTRACT", nz.outputs["Fac"], 0.42), 0.0))
+    dens = m3("ADD", m3("ADD", m3("MULTIPLY", low, 0.0018), 0.00006), m3("MULTIPLY", cloud, 0.02))
+    L3.new(dens, pv.inputs["Density"])
+    low_e = m3("EXPONENT", m3("MULTIPLY", m3("MAXIMUM", above, 0.0), -1 / 60.0))
+    glow = m3("ADD", m3("MULTIPLY", low_e, 0.0012), m3("MULTIPLY", cloud, 0.005))
+    L3.new(glow, pv.inputs["Emission Strength"])
+    # sodium amber down in the streets, a cooler violet on the cloud underside
+    mixc = N3.new("ShaderNodeMix")
+    mixc.data_type = "RGBA"
+    mixc.inputs["A"].default_value = (1.0, 0.42, 0.16, 1)
+    mixc.inputs["B"].default_value = (0.42, 0.3, 0.75, 1)
+    L3.new(m3("GREATER_THAN", sp3.outputs["Z"], 100.0), mixc.inputs["Factor"])
+    L3.new(mixc.outputs["Result"], pv.inputs["Emission Color"])
+    L3.new(pv.outputs[0], o3.inputs["Volume"])
+    bpy.ops.mesh.primitive_cube_add(size=1, location=(5, 2760, -35))
+    vol = bpy.context.active_object
+    vol.name = "hh_smog"
+    vol.scale = (9400, 5500, 590)
+    vol.data.materials.append(vm)
+    vol.visible_shadow = False
+
+    # rain on the glass: droplets as a bump on a clean glass
+    gm, nt4 = mat("hh_rain_glass")
+    N4, L4 = nt4.nodes, nt4.links
+    o4 = N4.new("ShaderNodeOutputMaterial")
+    gb = N4.new("ShaderNodeBsdfPrincipled")
+    gb.inputs["Base Color"].default_value = (0.92, 0.95, 0.97, 1)
+    gb.inputs["Roughness"].default_value = 0.02
+    gb.inputs["Transmission Weight"].default_value = 1.0
+    gb.inputs["IOR"].default_value = 1.45
+    tc4 = N4.new("ShaderNodeTexCoord")
+    mp4 = N4.new("ShaderNodeMapping")
+    mp4.inputs["Scale"].default_value = (1.0, 1.0, 0.55)
+    vo = N4.new("ShaderNodeTexVoronoi")
+    vo.inputs["Scale"].default_value = 34
+    vo.inputs["Randomness"].default_value = 1.0
+    mr = N4.new("ShaderNodeMapRange")
+    mr.inputs["From Min"].default_value = 0.0
+    mr.inputs["From Max"].default_value = 0.16
+    mr.inputs["To Min"].default_value = 1.0
+    mr.inputs["To Max"].default_value = 0.0
+    bump = N4.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 0.35
+    L4.new(tc4.outputs["Object"], mp4.inputs["Vector"])
+    L4.new(mp4.outputs["Vector"], vo.inputs["Vector"])
+    L4.new(vo.outputs["Distance"], mr.inputs["Value"])
+    L4.new(mr.outputs["Result"], bump.inputs["Height"])
+    L4.new(bump.outputs["Normal"], gb.inputs["Normal"])
+    L4.new(gb.outputs[0], o4.inputs[0])
+    for o in bpy.data.objects:
+        if o.name.startswith("wall__f-n2__window") and o.name.endswith("_glass"):
+            o.data.materials.clear()
+            o.data.materials.append(gm)
+        if o.name.startswith("floor__balcony"):
+            for slot in o.material_slots:
+                if slot.material:
+                    wet = slot.material.copy()
+                    b = wet.node_tree.nodes.get("Principled BSDF") if wet.use_nodes else None
+                    if b:
+                        b.inputs["Roughness"].default_value = 0.06
+                    slot.material = wet
+
+
+if a.shot == "penthouse":
+    for nm in ("hh_ground", "hh_fog"):
+        o = bpy.data.objects.get(nm)
+        if o:
+            bpy.data.objects.remove(o, do_unlink=True)
+    moon_d.energy = 0.0
+    bg.inputs["Color"].default_value = (0.006, 0.007, 0.016, 1)
+    build_city()
+    # the room at 1 a.m.: warm, low, a few lamps
+    area_light("hh_island", (3.1, -8.6, 5.65), 1.6, 40, WARM, rot=(0, 0, 0))
+    point_light("hh_floor_lamp", (4.75, -13.35, 4.55), 30, WARM, 0.15)
+    point_light("hh_shelf", (8.2, -12.2, 3.8), 6, WARM, 0.05)
+    camera((4.85, -10.9, 4.8), (5.0, 20.0, 4.15), 20)
+    exposure = 0.55
 
 # ── 9. render ────────────────────────────────────────────────────────────────
 sc.render.engine = "CYCLES"

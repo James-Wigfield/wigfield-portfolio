@@ -7,7 +7,7 @@ B="/c/Program Files/Blender Foundation/Blender 5.2/blender.exe"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 OUT="$HERE/../out"
 MOD="$HERE/../../../src/components/portal/modules/house-horror-plan"
-for shot in street title hide inside landing key play sheet; do
+for shot in street title hide inside landing key play sheet penthouse; do
   "$B" -b "$SCR/ground.blend" --python "$HERE/look_test.py" -- --scratch "$SCR" --shot "$shot" \
     --out "$(cd "$OUT" && pwd -W)/look-$shot.png" --samples 256 --w 1600 --figure 2>&1 | grep -E "^REPORT" > "$OUT/look-$shot.report.json" || true
   g=0.03; v=0.28

@@ -430,6 +430,7 @@ export const IDEAS = [
     label: 'Level 88',
     whose: 'Your idea',
     hook: 'Your upstairs, 88 floors above a city that never sleeps.',
+    cap: 'Your real upstairs from the Memory Rooms model at 1 a.m., above a procedural city of 9,800 towers. Blender Cycles look test, not Unreal.',
     experience: 'The living room, library hall and balcony at the top of a tower. Rain on the glass, the city far below, and the light following your real clock and weather. You load it at 1 a.m. and live there for a while.',
     hard: 'Restraint. Most cyberpunk renders are neon soup; this needs real architecture and one magenta sign, not fifty. Epic’s City Sample is over 100 GB, far past this disk.',
     more: 'Same --game house export, upper level only. A rain-on-glass material, sky and fog driven by your time zone, a skyline from City Sample or a baked backplate.',

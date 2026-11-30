@@ -207,7 +207,9 @@ const imagesLoaded = (page) => page.evaluate(() => Promise.all([...document.imag
   for (const idea of IDEAS) {
     await clickSeg(page, '.hhp-tab', idea.label);
     await sleep(80);
-    ok(await page.$$eval('.hhp-board .hhp-art', (e) => e.length) === 1 && (await page.$eval('.hhp-idea__hook', (el) => el.textContent)) === idea.hook, `idea "${idea.id}" shows its picture and words`);
+    await imagesLoaded(page);
+    ok(await page.$$eval('.hhp-board .hhp-art, .hhp-board .hhp-plate', (e) => e.length) === 1 && (await page.$eval('.hhp-idea__hook', (el) => el.textContent)) === idea.hook, `idea "${idea.id}" shows its picture and words`);
+    if (idea.id === 'penthouse') ok(await page.$eval('.hhp-board .hhp-plate', (el) => el.naturalWidth) === 1600, 'the Level 88 render loads');
   }
 
   // no tone-coloured left-border callouts in the module
