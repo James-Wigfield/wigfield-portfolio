@@ -244,3 +244,40 @@ test('test-update: runs the route server-side and reports', async () => {
   const empty = await (await call('test-update', { method: 'POST', auth: PORTAL })).json();
   assert.equal(empty.status, 204);
 });
+
+// ── private page bundles (R2) ────────────────────────────────────────────────
+
+function fakeBucket(objects) {
+  const got = [];
+  return {
+    got,
+    async get(key) {
+      got.push(key);
+      return key in objects ? { body: objects[key] } : null;
+    },
+  };
+}
+
+test('private: portal password required; serves bundles/<name>.js as no-store JavaScript', async () => {
+  const bucket = fakeBucket({ 'bundles/next-update.js': 'export const x = 1;' });
+  const e = env({ SPECTA_PRIVATE: bucket });
+  assert.equal((await call('private/next-update.js', { e })).status, 401);
+  assert.equal(bucket.got.length, 0, 'nothing is read without the password');
+  const res = await call('private/next-update.js', { auth: PORTAL, e });
+  assert.equal(res.status, 200);
+  assert.match(res.headers.get('content-type'), /^text\/javascript/);
+  assert.match(res.headers.get('cache-control'), /no-store/);
+  assert.equal(await res.text(), 'export const x = 1;');
+  assert.deepEqual(bucket.got, ['bundles/next-update.js']);
+  assert.equal(calls.length, 0, 'never calls GitHub');
+});
+
+test('private: 404 for a missing file, 503 without the binding, 405 for POST, no odd names', async () => {
+  const e = env({ SPECTA_PRIVATE: fakeBucket({}) });
+  assert.equal((await call('private/nope.js', { auth: PORTAL, e })).status, 404);
+  assert.equal((await call('private/next-update.js', { auth: PORTAL })).status, 503);
+  assert.equal((await call('private/next-update.js', { method: 'POST', auth: PORTAL, e })).status, 405);
+  for (const bad of ['private/../x.js', 'private/Next.js', 'private/next-update.mjs', 'private/a/b.js', 'private/.js']) {
+    assert.equal((await call(bad, { auth: PORTAL, e })).status, 404, bad);
+  }
+});

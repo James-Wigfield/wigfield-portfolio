@@ -81,6 +81,7 @@ import PortaraMotion from './modules/PortaraMotion';
 import AmericaFirstPlan from './modules/america/AmericaFirstPlan';
 import BaristaGuide from './modules/barista/BaristaGuide';
 import SpectaSelecta from './modules/specta-selecta/SpectaSelecta';
+import SpectaSelectaNext from './modules/specta-selecta-next/SpectaSelectaNext';
 import MemoryRoomsPlan from './modules/memory-rooms-plan/MemoryRoomsPlan';
 import DreamRoomsPlan from './modules/dream-rooms-plan/DreamRoomsPlan';
 import HouseHorrorPlan from './modules/house-horror-plan/HouseHorrorPlan';
@@ -405,6 +406,14 @@ export const MODULES = [
     icon: 'record',
     group: 'Personal',
     component: SpectaSelecta,
+  },
+  {
+    // The desktop app's next-update plan: a private page, loaded after sign-in (see the module). Deep-linked: /portal/specta-selecta-next/<tab>.
+    id: 'specta-selecta-next',
+    label: 'Specta Selecta · Next update',
+    icon: 'compass',
+    group: 'Personal',
+    component: SpectaSelectaNext,
   },
   {
     // Plan + build prompt for the /memories tool. Deep-linked: /portal/memory-rooms-plan/<tab>.

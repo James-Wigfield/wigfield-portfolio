@@ -18,6 +18,10 @@
      POST /api/specta-selecta/test-update           → runs the update route with the
                                                      real key, server-side; the key
                                                      never reaches the browser
+     GET  /api/specta-selecta/private/:name.js      → a private page bundle from the
+                                                     SPECTA_PRIVATE bucket (key
+                                                     bundles/<name>.js). 503 no
+                                                     binding · 404 no such file
 
    Secrets: SPECTA_UPDATE_KEY, SPECTA_GITHUB_TOKEN (fine-grained, Contents read).
    Pure helpers are exported for tools/specta-selecta/update-route.test.mjs.
@@ -73,8 +77,35 @@ export async function handleSpectaSelectaApi(request, env, url, { requirePortalA
     if (denied) return denied;
     return json(await runUpdateTest(env, url.origin));
   }
+  const privateMatch = PRIVATE_FILE.exec(rest);
+  if (privateMatch) {
+    if (request.method !== 'GET') return json({ error: 'Method not allowed' }, 405);
+    const denied = requirePortalAuth(request, env);
+    if (denied) return denied;
+    return handlePrivateFile(env, privateMatch[1], json);
+  }
 
   return json({ error: 'Not found' }, 404);
+}
+
+// ── GET …/private/:name.js ───────────────────────────────────────────────────
+// Pages whose words stay out of the public repo and bundle: the portal fetches
+// the module after sign-in and imports it from a blob URL. Lives in its own
+// bucket so no other password reaches it.
+export const PRIVATE_FILE = /^private\/([a-z0-9][a-z0-9-]{0,47})\.js$/;
+
+async function handlePrivateFile(env, name, json) {
+  if (!env.SPECTA_PRIVATE) return json({ error: 'SPECTA_PRIVATE isn’t bound on the Worker.' }, 503);
+  const object = await env.SPECTA_PRIVATE.get(`bundles/${name}.js`);
+  if (!object) return json({ error: 'No such file.' }, 404);
+  return new Response(object.body, {
+    status: 200,
+    headers: {
+      'content-type': 'text/javascript; charset=utf-8',
+      'cache-control': 'private, no-store',
+      'x-content-type-options': 'nosniff',
+    },
+  });
 }
 
 // ── GET …/update/latest.json ─────────────────────────────────────────────────

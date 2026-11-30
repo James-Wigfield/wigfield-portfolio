@@ -102,6 +102,14 @@
 		{
 			"binding": "DREAMS",
 			"bucket_name": "dream-rooms"
+		},
+		// ── Specta Selecta private pages ─────────────────────────────────────────
+		// Page bundles served only after portal sign-in (bundles/<name>.js), see
+		// workers/specta-selecta.js. Its own bucket, so no other password reaches it.
+		//   npx wrangler r2 bucket create specta-selecta-private
+		{
+			"binding": "SPECTA_PRIVATE",
+			"bucket_name": "specta-selecta-private"
 		}
 	],
 	"observability": {

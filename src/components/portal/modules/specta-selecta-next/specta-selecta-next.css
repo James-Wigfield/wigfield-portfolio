@@ -1,0 +1,29 @@
+/* Specta Selecta · Next update: the loader's own few rules. The page brings its
+   own (scoped) styles inside the private bundle. */
+
+.pt-module.ssn-host {
+  max-width: 1180px;
+  gap: 0;
+}
+.ssn-host__note {
+  display: grid;
+  gap: 0.6rem;
+  justify-items: start;
+  padding: 1.4rem 0;
+  border-top: 2px solid var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  color: var(--ink-2);
+}
+.ssn-host__note p { margin: 0; }
+.ssn-host__retry {
+  font: inherit;
+  color: var(--ink);
+  background: none;
+  border: 1px solid var(--line);
+  padding: 0.4rem 0.8rem;
+  cursor: pointer;
+}
+.ssn-host__retry:hover { border-color: var(--ink); }
+.ssn-host__mount { min-width: 0; }
