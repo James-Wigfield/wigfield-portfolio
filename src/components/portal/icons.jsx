@@ -433,6 +433,14 @@ const PATHS = {
       <path d="M20.4 3.4a2.4 2.4 0 1 0 1.1 3.3 1.9 1.9 0 0 1-1.1-3.3Z" />
     </>
   ),
+  // Idea Lab / Drawing Board — a set square on the board, a pencil laid across it
+  drafting: (
+    <>
+      <path d="M3.5 20.5V6l14.5 14.5z" />
+      <path d="M7 17v-4.6l4.6 4.6z" />
+      <path d="M13.5 3.5l7 7M12.4 4.6l1.1-1.1 7 7-1.1 1.1" />
+    </>
+  ),
 };
 
 export default function Icon({ name, size = 18, strokeWidth = 1.6, className, ...rest }) {

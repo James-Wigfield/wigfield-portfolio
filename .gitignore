@@ -51,3 +51,6 @@ tools/dream-rooms/out/
 
 # Specta Selecta: private build prompts (this repo is public); local only
 Documents/specta-selecta/
+
+# Idea Lab plan: screenshots, the screen shot and the raw Cycles still (tools/idea-lab-plan/*.mjs + blender/render.sh rebuild them)
+tools/idea-lab-plan/out/

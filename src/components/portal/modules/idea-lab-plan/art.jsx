@@ -1,0 +1,513 @@
+import { useWidth } from './kit/useWidth';
+import { Phone } from './kit/Device';
+import { ProofList, ProofTray, ProofBakeSheet } from './specimen/ProofScreens';
+import { HERO_IMG } from './heroImg';
+
+/* ============================================================================
+   IDEA LAB · PLAN — the page's own drawings (SVG, theme tokens via classes):
+     <HeroArt>      the idea in one picture
+     optionArt(id)  the small drawing on each decision option
+     specimenArt(id) the made-up bakery's screens and option drawings
+   Drawn on a 200 × 110 sheet per option so every option reads the same size.
+   ========================================================================== */
+
+/* ── shared marks ────────────────────────────────────────────────────────── */
+const Arrow = ({ d, tone = 'ink3', b = 'draw' }) => <path d={d} className="ilp-a-arrow" data-tone={tone} data-b={b} markerEnd="url(#ilp-art-head)" />;
+
+function Defs() {
+  return (
+    <defs>
+      <marker id="ilp-art-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M0,1 L9,5 L0,9 z" className="ilp-arrowhead" data-tone="ink3" />
+      </marker>
+    </defs>
+  );
+}
+
+function Sheet({ x, y, w = 46, h = 60, tone, children }) {
+  return (
+    <g transform={`translate(${x},${y})`}>
+      <g data-b="pop">
+        <rect width={w} height={h} rx="1.5" className="ilp-a-sheet" data-tone={tone} />
+        <path d={`M6 8h${w - 18}M6 14h${w - 24}`} className="ilp-a-hair" />
+        {children}
+      </g>
+    </g>
+  );
+}
+
+function Mini({ id }) {
+  return <svg className="ilp-optart" viewBox="0 0 200 110" aria-hidden="true"><Defs />{ART[id] || null}</svg>;
+}
+
+/* ── option drawings ─────────────────────────────────────────────────────── */
+const phoneShape = (x, y, s = 1) => (
+  <g transform={`translate(${x},${y}) scale(${s})`}>
+    <rect width="26" height="48" rx="5" className="ilp-a-dev" />
+    <path d="M9 4h8" className="ilp-a-hair" />
+  </g>
+);
+
+const ART = {
+  'renders-type': (
+    <g>
+      <g transform="translate(20,26)">
+        <g data-b="pop">
+          {phoneShape(0, 0)}
+          <path d="M5 14h16M5 20h12M5 26h16M5 32h9" className="ilp-a-hair" />
+        </g>
+      </g>
+      <g transform="translate(84,32)">
+        <g data-b="pop">
+          <path d="M16 0 L32 9 L32 27 L16 36 L0 27 L0 9 Z" className="ilp-a-solid" data-tone="amber" />
+          <path d="M16 0 L16 36 M0 9 L16 18 L32 9" className="ilp-a-line" />
+        </g>
+      </g>
+      <g transform="translate(146,34)">
+        <g data-b="pop">
+          {[[1, 0], [2, 0], [0, 1], [1, 1], [2, 1], [3, 1], [1, 2], [2, 2], [0, 3], [3, 3]].map(([cx, cy]) => <rect key={`${cx}${cy}`} x={cx * 8} y={cy * 8} width="8" height="8" className="ilp-a-px" />)}
+        </g>
+      </g>
+      <text x="33" y="94" textAnchor="middle" className="ilp-a-cap">app</text>
+      <text x="100" y="94" textAnchor="middle" className="ilp-a-cap">physical</text>
+      <text x="162" y="94" textAnchor="middle" className="ilp-a-cap">pixel game</text>
+    </g>
+  ),
+  'renders-html': (
+    <g>
+      <g data-b="pop">
+        <rect x="40" y="16" width="120" height="76" rx="3" className="ilp-a-dev" />
+        <path d="M40 28h120" className="ilp-a-line" />
+        <circle cx="48" cy="22" r="2" className="ilp-a-dotfill" />
+        <circle cx="55" cy="22" r="2" className="ilp-a-dotfill" />
+      </g>
+      <text x="100" y="68" textAnchor="middle" className="ilp-a-code" data-b="fade">&lt;/&gt;  svg</text>
+    </g>
+  ),
+  'renders-hero': (
+    <g>
+      <g data-b="pop">
+        {HERO_IMG ? <image href={HERO_IMG} x="16" y="16" width="128" height="72" preserveAspectRatio="xMidYMid slice" /> : null}
+        <rect x="16" y="16" width="128" height="72" className="ilp-a-frame" />
+      </g>
+      <g transform="translate(156,38)">
+        <g data-b="pop">{phoneShape(0, 0, 0.9)}</g>
+      </g>
+      <text x="80" y="104" textAnchor="middle" className="ilp-a-cap">a real render on every plan</text>
+    </g>
+  ),
+  'store-repo': (
+    <g>
+      <g data-b="pop">
+        <path d="M14 34h26l6 6h34v44H14z" className="ilp-a-sheet" />
+        <text x="47" y="66" textAnchor="middle" className="ilp-a-code">repo</text>
+      </g>
+      <Arrow d="M86 60 H120" />
+      <g data-b="pop">
+        <circle cx="152" cy="58" r="26" className="ilp-a-sheet" />
+        <path d="M126 58h52M152 32c-12 14-12 38 0 52M152 32c12 14 12 38 0 52" className="ilp-a-line" />
+      </g>
+      <text x="100" y="104" textAnchor="middle" className="ilp-a-cap" data-tone="no">anyone can read it</text>
+    </g>
+  ),
+  'store-bundle': (
+    <g>
+      {[0, 1, 2].map((i) => (
+        <g key={i} transform={`translate(${18 + i * 12},${26 + i * 10})`}>
+          <g data-b="pop">
+            <rect width="52" height="40" rx="2" className="ilp-a-sheet" />
+            <text x="26" y="25" textAnchor="middle" className="ilp-a-code">plan.js</text>
+          </g>
+        </g>
+      ))}
+      <Arrow d="M96 62 H124" />
+      <g transform="translate(132,34)">
+        <g data-b="pop">
+          <rect y="16" width="44" height="34" rx="3" className="ilp-a-solid" data-tone="blue" />
+          <path d="M8 16v-6a14 14 0 0128 0v6" className="ilp-a-line" />
+        </g>
+      </g>
+      <text x="100" y="104" textAnchor="middle" className="ilp-a-cap">a JS build for every plan</text>
+    </g>
+  ),
+  'store-data': (
+    <g>
+      <g data-b="pop">
+        <rect x="12" y="20" width="76" height="62" rx="3" className="ilp-a-dev" />
+        <path d="M12 30h76M22 42h40M22 50h52M22 58h30" className="ilp-a-hair" />
+      </g>
+      <text x="50" y="98" textAnchor="middle" className="ilp-a-cap">renderer</text>
+      <Arrow d="M132 51 H94" tone="ink3" />
+      <g transform="translate(138,22)">
+        <g data-b="pop">
+          <path d="M24 0 L48 8 V30 C48 46 36 54 24 60 C12 54 0 46 0 30 V8 Z" className="ilp-a-solid" data-tone="green" />
+          <text x="24" y="36" textAnchor="middle" className="ilp-a-code">{'{ }'}</text>
+        </g>
+      </g>
+      <text x="162" y="98" textAnchor="middle" className="ilp-a-cap">signed in</text>
+    </g>
+  ),
+  'cap-yes': (
+    <g>
+      <g transform="translate(22,26)">
+        <g data-b="pop">
+          {phoneShape(0, 0, 1.1)}
+          <path d="M14 22v8M10 28a4 4 0 008 0" className="ilp-a-line" data-tone="pencil" />
+        </g>
+      </g>
+      <Arrow d="M62 60 H98" />
+      <text x="80" y="22" textAnchor="middle" className="ilp-a-code">save_idea</text>
+      <g transform="translate(104,28)">
+        <g data-b="pop">
+          <rect width="78" height="50" rx="2" className="ilp-a-sheet" />
+          <circle cx="12" cy="13" r="3" className="ilp-a-dotfill" data-tone="later" />
+          <text x="20" y="16" className="ilp-a-cap">captured</text>
+          <path d="M8 28h60M8 36h44" className="ilp-a-hair" />
+        </g>
+      </g>
+      <text x="100" y="100" textAnchor="middle" className="ilp-a-cap">the PC session expands it later</text>
+    </g>
+  ),
+  'cap-no': (
+    <g>
+      <g transform="translate(30,26)">
+        <g data-b="pop">
+          {phoneShape(0, 0, 1.1)}
+          <path d="M-4 -4 L34 58" className="ilp-a-line" data-tone="no" />
+        </g>
+      </g>
+      <g data-b="pop">
+        <rect x="96" y="24" width="84" height="54" rx="2" className="ilp-a-dev" />
+        <path d="M128 78v8M116 88h24" className="ilp-a-line" />
+        <text x="138" y="56" textAnchor="middle" className="ilp-a-code">claude</text>
+      </g>
+      <text x="100" y="104" textAnchor="middle" className="ilp-a-cap">ideas wait for the desk</text>
+    </g>
+  ),
+  'cap-full': (
+    <g>
+      <g transform="translate(20,26)">
+        <g data-b="pop">{phoneShape(0, 0, 1.1)}</g>
+      </g>
+      <Arrow d="M58 52 H86" />
+      <Sheet x={94} y={22} w={40} h={52} />
+      <Sheet x={114} y={30} w={40} h={52} />
+      <Sheet x={134} y={38} w={40} h={52} tone="no" />
+      <text x="100" y="104" textAnchor="middle" className="ilp-a-cap" data-tone="no">unchecked, no team</text>
+    </g>
+  ),
+  'home-repo': (
+    <g>
+      <g data-b="pop">
+        <rect x="14" y="14" width="172" height="82" rx="2" className="ilp-a-sheet" />
+        <text x="24" y="32" className="ilp-a-code ilp-a-code--sm">wigfield-portfolio/</text>
+        <text x="40" y="50" className="ilp-a-code ilp-a-code--sm">.claude/skills/idea-lab</text>
+        <text x="40" y="66" className="ilp-a-code ilp-a-code--sm">tools/idea-lab/</text>
+        <text x="40" y="82" className="ilp-a-code ilp-a-code--sm">…/idea-lab/schema</text>
+      </g>
+      <path d="M30 38v40M30 46h6M30 62h6M30 78h6" className="ilp-a-hair" />
+    </g>
+  ),
+  'home-user': (
+    <g>
+      <g data-b="pop">
+        <rect x="10" y="22" width="112" height="56" rx="2" className="ilp-a-sheet" />
+        <text x="20" y="42" className="ilp-a-code ilp-a-code--sm">~/.claude/</text>
+        <text x="20" y="60" className="ilp-a-code ilp-a-code--sm">skills/idea-lab</text>
+      </g>
+      <g data-b="pop">
+        <rect x="140" y="30" width="52" height="40" rx="2" className="ilp-a-sheet" data-tone="later" />
+        <text x="166" y="54" textAnchor="middle" className="ilp-a-code ilp-a-code--sm">schema</text>
+      </g>
+      <path d="M124 50 H138" className="ilp-a-line" data-dash="" data-b="fade" />
+      <text x="100" y="100" textAnchor="middle" className="ilp-a-cap" data-tone="maybe">two copies to keep in step</text>
+    </g>
+  ),
+  'home-both': (
+    <g>
+      <g data-b="pop">
+        <rect x="14" y="30" width="64" height="40" rx="2" className="ilp-a-sheet" />
+        <text x="46" y="54" textAnchor="middle" className="ilp-a-code">~ stub</text>
+      </g>
+      <Arrow d="M82 50 H110" />
+      <g data-b="pop">
+        <rect x="116" y="22" width="70" height="56" rx="2" className="ilp-a-sheet" />
+        <text x="151" y="46" textAnchor="middle" className="ilp-a-code">repo</text>
+        <text x="151" y="60" textAnchor="middle" className="ilp-a-code">skill</text>
+      </g>
+      <text x="100" y="100" textAnchor="middle" className="ilp-a-cap">starts anywhere, runs here</text>
+    </g>
+  ),
+  'name-lab': (
+    <g>
+      <g data-b="pop">
+        <path d="M86 18h28M92 18v24L74 80a6 6 0 005 9h42a6 6 0 005-9L108 42V18" className="ilp-a-line" />
+        <path d="M80 70h40l6 11a4 4 0 01-4 6H78a4 4 0 01-4-6z" className="ilp-a-solid" data-tone="blue" />
+      </g>
+    </g>
+  ),
+  'name-board': (
+    <g>
+      <g data-b="pop">
+        <path d="M48 26 L152 18 L162 80 L40 88 Z" className="ilp-a-sheet" />
+        <path d="M40 88 L28 100 M162 80 L172 96" className="ilp-a-line" />
+        <path d="M70 70 L110 36 L110 70 Z" className="ilp-a-line" data-tone="blue" />
+        <path d="M118 44 L148 66" className="ilp-a-line" data-tone="pencil" />
+      </g>
+    </g>
+  ),
+  'name-ground': (
+    <g>
+      <g data-b="pop">
+        <path d="M20 90 C60 50, 140 50, 180 90 Z" className="ilp-a-solid" data-tone="green" />
+        <path d="M100 58 V20 M100 22 L128 30 L100 38" className="ilp-a-line" />
+      </g>
+    </g>
+  ),
+  'name-blue': (
+    <g>
+      <g data-b="pop">
+        <rect x="34" y="20" width="132" height="72" rx="1" className="ilp-a-solid" data-tone="blue" />
+        <path d="M34 38h132M34 56h132M34 74h132M66 20v72M100 20v72M134 20v72" className="ilp-a-grid" />
+        <path d="M52 76 L52 46 L84 30 L116 46 L116 76 Z" className="ilp-a-line ilp-a-line--paper" />
+      </g>
+    </g>
+  ),
+  'mig-stay': (
+    <g>
+      {[0, 1, 2, 3].map((i) => (
+        <g key={i} transform={`translate(${16 + i * 44},28)`}>
+          <g data-b="pop">
+            <rect width="36" height="46" rx="2" className="ilp-a-sheet" data-tone="later" />
+            <path d="M6 10h20M6 16h14" className="ilp-a-hair" />
+          </g>
+        </g>
+      ))}
+      <text x="100" y="96" textAnchor="middle" className="ilp-a-cap">listed, linked, untouched</text>
+    </g>
+  ),
+  'mig-all': (
+    <g>
+      {[0, 1, 2, 3].map((i) => (
+        <g key={i}>
+          <g transform={`translate(${14 + i * 24},22)`}>
+            <g data-b="pop">
+              <rect width="18" height="24" rx="1.5" className="ilp-a-sheet" data-tone="later" />
+            </g>
+          </g>
+          <g transform={`translate(${112 + i * 20},58)`}>
+            <g data-b="pop">
+              <rect width="16" height="24" rx="1.5" className="ilp-a-sheet" data-tone="blue" />
+            </g>
+          </g>
+        </g>
+      ))}
+      <Arrow d="M64 52 C80 52, 92 62, 106 66" />
+      <text x="100" y="102" textAnchor="middle" className="ilp-a-cap" data-tone="maybe">four rebuilds</text>
+    </g>
+  ),
+  'mig-one': (
+    <g>
+      {[0, 1, 2].map((i) => (
+        <g key={i} transform={`translate(${16 + i * 26},26)`}>
+          <g data-b="pop">
+            <rect width="20" height="28" rx="1.5" className="ilp-a-sheet" data-tone="later" />
+          </g>
+        </g>
+      ))}
+      <g transform="translate(96,22)">
+        <g data-b="pop">
+          <rect width="20" height="28" rx="1.5" className="ilp-a-sheet" data-tone="later" />
+          <path d="M3 4 L17 24" className="ilp-a-line" data-tone="pencil" />
+        </g>
+      </g>
+      <Arrow d="M118 40 C134 40, 140 50, 146 56" />
+      <g transform="translate(148,48)">
+        <g data-b="pop">
+          <rect width="32" height="44" rx="1.5" className="ilp-a-sheet" data-tone="blue" />
+          <path d="M5 9h22M5 15h16" className="ilp-a-hair" />
+        </g>
+      </g>
+      <text x="62" y="80" textAnchor="middle" className="ilp-a-cap">Second Breath → new</text>
+    </g>
+  ),
+  'pay-later': (
+    <g>
+      <g data-b="pop">
+        <path d="M40 46h120l-10 44H50z" className="ilp-a-sheet" />
+        <ellipse cx="100" cy="46" rx="60" ry="6" className="ilp-a-sheet" />
+      </g>
+      <g data-b="pop">
+        <circle cx="100" cy="30" r="12" className="ilp-a-solid" data-tone="amber" />
+        <text x="100" y="34" textAnchor="middle" className="ilp-a-code">$</text>
+      </g>
+      <text x="100" y="104" textAnchor="middle" className="ilp-a-cap">pay at the counter</text>
+    </g>
+  ),
+  'pay-now': (
+    <g>
+      <g transform="translate(66,22)">
+        <g data-b="pop">
+          {phoneShape(0, 0, 1.2)}
+          <rect x="5" y="20" width="22" height="14" rx="2" className="ilp-a-solid" data-tone="blue" />
+        </g>
+      </g>
+      <path d="M112 40a12 12 0 010 20M120 34a20 20 0 010 32" className="ilp-a-line" data-b="draw" />
+      <text x="100" y="104" textAnchor="middle" className="ilp-a-cap">pay when reserving</text>
+    </g>
+  ),
+};
+
+export function OptionArt({ id }) {
+  return <Mini id={id} />;
+}
+
+/* the made-up specimen: screens in devices, plus its option drawings */
+export function SpecimenArt({ id }) {
+  if (id === 'proof-list') return <Phone width={262}><ProofList /></Phone>;
+  if (id === 'proof-tray') return <Phone width={262}><ProofTray /></Phone>;
+  if (id === 'proof-sheet') return <ProofBakeSheet />;
+  return <Mini id={id} />;
+}
+
+/* ── the idea in one picture ─────────────────────────────────────────────── */
+const WAVE = [6, 14, 22, 10, 30, 18, 38, 24, 12, 34, 20, 8, 28, 16, 36, 22, 10, 26, 14, 6];
+
+function HeroWide() {
+  return (
+    <svg className="ilp-svg ilp-hero-art" viewBox="0 -8 980 256" role="img" aria-label="A voice note becomes a plan drawn by a team; you pick and note; it goes round; once approved it becomes a build prompt.">
+      <Defs />
+      {/* 1 · you talk */}
+      <g transform="translate(20,70)">
+        <g data-b="pop">
+          <rect width="200" height="120" rx="3" className="ilp-a-sheet" />
+          {WAVE.map((h, i) => (
+            <rect key={i} x={16 + i * 8.6} y={60 - h} width="4.4" height={h * 2} rx="2" className="ilp-a-wave" />
+          ))}
+        </g>
+        <text x="4" y="-14" className="ilp-hand ilp-a-quote" data-b="fade">“bakery thing… dunno about payments”</text>
+      </g>
+      <Arrow d="M232 130 H286" />
+      {/* 2 · the team draws */}
+      <g transform="translate(300,40)">
+        <Sheet x={0} y={14} w={128} h={170} />
+        <Sheet x={22} y={6} w={128} h={170} />
+        <g transform="translate(44,0)">
+          <g data-b="pop">
+            <rect width="132" height="178" rx="2" className="ilp-a-sheet" data-tone="paper" />
+            <path d="M10 14h70M10 22h50" className="ilp-a-hair" />
+            <rect x="10" y="34" width="52" height="40" rx="2" className="ilp-a-solid" data-tone="blue" />
+            <path d="M70 40h50M70 48h40M70 56h48" className="ilp-a-hair" />
+            <path d="M14 112 A28 28 0 0 1 70 112" className="ilp-a-line" data-tone="amber" />
+            <path d="M42 112 L58 94" className="ilp-a-line" />
+            <rect x="80" y="88" width="20" height="30" rx="1" className="ilp-a-solid" data-tone="magenta" />
+            <rect x="104" y="98" width="20" height="20" rx="1" className="ilp-a-solid" data-tone="green" />
+            <path d="M10 140h112M10 152h80M10 164h96" className="ilp-a-hair" />
+          </g>
+        </g>
+        <text x="110" y="192" textAnchor="middle" className="ilp-a-cap">the team draws it</text>
+      </g>
+      {/* 3 · you pick */}
+      <g transform="translate(540,52)">
+        <g data-b="pop">
+          <rect width="170" height="150" rx="2" className="ilp-a-sheet" />
+          <rect x="12" y="22" width="44" height="58" rx="2" className="ilp-a-sheet" />
+          <rect x="63" y="22" width="44" height="58" rx="2" className="ilp-a-sheet" />
+          <rect x="114" y="22" width="44" height="58" rx="2" className="ilp-a-sheet" />
+          <text x="34" y="98" textAnchor="middle" className="ilp-a-code">A</text>
+          <text x="85" y="98" textAnchor="middle" className="ilp-a-code">B</text>
+          <text x="136" y="98" textAnchor="middle" className="ilp-a-code">C</text>
+        </g>
+        <path d="M64 88 C58 70, 64 16, 88 14 C114 12, 116 64, 110 88 C104 106, 66 106, 64 88" className="ilp-a-ring" data-b="draw" />
+        <text x="18" y="132" className="ilp-hand ilp-a-note" data-b="fade">B, but warmer</text>
+        <text x="85" y="180" textAnchor="middle" className="ilp-a-cap">you pick + note</text>
+      </g>
+      {/* the loop: your picks go back to the team */}
+      <path d="M612 50 C590 -2, 480 -4, 452 40" className="ilp-a-arrow" data-tone="pencil" data-dash="" markerEnd="url(#ilp-art-head)" data-b="fade" />
+      <text x="534" y="6" textAnchor="middle" className="ilp-hand ilp-a-note" data-b="fade">round again ↺</text>
+      <Arrow d="M720 130 H770" />
+      {/* 4 · approved → prompt */}
+      <g transform="translate(780,64)">
+        <g data-b="pop">
+          <rect width="170" height="132" rx="3" className="ilp-a-code-bg" />
+          <path d="M14 24h70M14 38h110M24 52h96M24 66h80M14 80h120M14 94h60" className="ilp-a-codeline" />
+        </g>
+        <g transform="translate(80,92)">
+          <g data-b="pop">
+            <rect x="-6" y="-24" width="104" height="38" rx="2" className="ilp-a-stamp" transform="rotate(-8)" />
+            <text x="46" y="2" textAnchor="middle" className="ilp-a-stamptext" transform="rotate(-8)">APPROVED</text>
+          </g>
+        </g>
+        <text x="85" y="168" textAnchor="middle" className="ilp-a-cap">approved → build prompt</text>
+      </g>
+      <text x="120" y="232" textAnchor="middle" className="ilp-a-cap">you talk</text>
+    </svg>
+  );
+}
+
+function HeroNarrow({ w }) {
+  const s = Math.min(1, w / 340);
+  return (
+    <svg className="ilp-svg ilp-hero-art" viewBox="0 0 340 560" width={w} height={560 * s} role="img" aria-label="A voice note becomes a plan drawn by a team; you pick and note; it goes round; once approved it becomes a build prompt.">
+      <Defs />
+      <g transform="translate(20,30)">
+        <g data-b="pop">
+          <rect width="300" height="74" rx="3" className="ilp-a-sheet" />
+          {WAVE.map((h, i) => (
+            <rect key={i} x={16 + i * 14} y={37 - h * 0.8} width="6" height={h * 1.6} rx="3" className="ilp-a-wave" />
+          ))}
+        </g>
+        <text x="0" y="-10" className="ilp-hand ilp-a-quote" data-b="fade">“bakery thing… dunno about payments”</text>
+      </g>
+      <Arrow d="M170 114 V146" />
+      <g transform="translate(70,152)">
+        <Sheet x={0} y={10} w={150} h={110} />
+        <g transform="translate(40,0)">
+          <g data-b="pop">
+            <rect width="160" height="118" rx="2" className="ilp-a-sheet" data-tone="paper" />
+            <rect x="12" y="16" width="56" height="40" rx="2" className="ilp-a-solid" data-tone="blue" />
+            <path d="M78 22h66M78 30h50M78 38h60" className="ilp-a-hair" />
+            <rect x="78" y="62" width="22" height="34" rx="1" className="ilp-a-solid" data-tone="magenta" />
+            <rect x="106" y="74" width="22" height="22" rx="1" className="ilp-a-solid" data-tone="green" />
+            <path d="M16 96 A26 26 0 0 1 66 96" className="ilp-a-line" data-tone="amber" />
+          </g>
+        </g>
+      </g>
+      <text x="170" y="292" textAnchor="middle" className="ilp-a-cap">the team draws it</text>
+      <Arrow d="M170 300 V330" />
+      <g transform="translate(40,336)">
+        <g data-b="pop">
+          <rect width="260" height="84" rx="2" className="ilp-a-sheet" />
+          <rect x="14" y="14" width="70" height="44" rx="2" className="ilp-a-sheet" />
+          <rect x="95" y="14" width="70" height="44" rx="2" className="ilp-a-sheet" />
+          <rect x="176" y="14" width="70" height="44" rx="2" className="ilp-a-sheet" />
+        </g>
+        <path d="M92 40 C88 14, 120 6, 140 8 C170 10, 172 50, 162 64 C150 76, 96 72, 92 40" className="ilp-a-ring" data-b="draw" />
+        <text x="196" y="76" className="ilp-hand ilp-a-note" data-b="fade">B, but warmer</text>
+      </g>
+      <text x="170" y="440" textAnchor="middle" className="ilp-a-cap">you pick + note · round again ↺</text>
+      <Arrow d="M170 448 V474" />
+      <g transform="translate(60,480)">
+        <g data-b="pop">
+          <rect width="220" height="64" rx="3" className="ilp-a-code-bg" />
+          <path d="M14 18h80M14 30h150M24 42h110" className="ilp-a-codeline" />
+        </g>
+        <g transform="translate(120,40)">
+          <g data-b="pop">
+            <rect x="-6" y="-22" width="100" height="34" rx="2" className="ilp-a-stamp" transform="rotate(-8)" />
+            <text x="44" y="2" textAnchor="middle" className="ilp-a-stamptext" transform="rotate(-8)">APPROVED</text>
+          </g>
+        </g>
+      </g>
+    </svg>
+  );
+}
+
+export function HeroArt() {
+  const [ref, w] = useWidth();
+  return (
+    <div ref={ref} className="ilp-measure" style={w ? undefined : { minHeight: 300 }}>
+      {w > 0 && (w < 760 ? <HeroNarrow w={w} /> : <HeroWide />)}
+    </div>
+  );
+}

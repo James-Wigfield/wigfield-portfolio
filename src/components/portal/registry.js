@@ -85,6 +85,7 @@ import SpectaSelectaNext from './modules/specta-selecta-next/SpectaSelectaNext';
 import MemoryRoomsPlan from './modules/memory-rooms-plan/MemoryRoomsPlan';
 import DreamRoomsPlan from './modules/dream-rooms-plan/DreamRoomsPlan';
 import HouseHorrorPlan from './modules/house-horror-plan/HouseHorrorPlan';
+import IdeaLabPlan from './modules/idea-lab-plan/IdeaLabPlan';
 import DevSetup from './modules/dev-setup/DevSetup';
 import Resume from './modules/resume/Resume';
 import SkippersForms from './modules/skippers/SkippersForms';
@@ -438,6 +439,15 @@ export const MODULES = [
     icon: 'nighthouse',
     group: 'Personal',
     component: HouseHorrorPlan,
+  },
+  {
+    // Plan for Idea Lab: a standard plan format + visual kit + a planning skill with a sub-agent team.
+    // One styled scroll; deep-linked: /portal/idea-lab-plan/<chapter id>.
+    id: 'idea-lab-plan',
+    label: 'Idea Lab · Plan',
+    icon: 'drafting',
+    group: 'Personal',
+    component: IdeaLabPlan,
   },
   {
     // Home-PC dev workflow plan (layout, start-dev launch, mouse, terminal). Deep-linked: /portal/dev-setup/<tab>.
