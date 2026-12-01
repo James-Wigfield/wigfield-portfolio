@@ -177,7 +177,7 @@ export default function IdeaLabPlan() {
         <BuildPath promptFor={promptFor} />
         <Specimen heroImg={HERO_IMG} />
         <footer className="ilp-foot">
-          <span className="ilp-micro">End of plan · revised · rev D</span>
+          <span className="ilp-micro">End of plan · revised · rev E</span>
           <span>Nothing here is built yet. Push and deploy wait for your OK.</span>
         </footer>
       </div>

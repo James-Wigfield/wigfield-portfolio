@@ -1,8 +1,12 @@
+import { useId } from 'react';
 import { useWidth } from './kit/useWidth';
 import { Phone } from './kit/Device';
 import { ProofList, ProofTray, ProofBakeSheet } from './specimen/ProofScreens';
 import { HERO_IMG } from './heroImg';
 import { rect, ellipse, hachure } from './sketch';
+import { DBox } from './paper';
+import paperTooth from './site/paper-tooth.webp';
+import heroPhone from './specimen/proof-hero-phone.webp';
 
 /* ============================================================================
    IDEA LAB · PLAN — the page's own drawings (SVG, theme tokens via classes):
@@ -13,6 +17,21 @@ import { rect, ellipse, hachure } from './sketch';
    ========================================================================== */
 
 /* ── shared marks ────────────────────────────────────────────────────────── */
+/** A white sheet with the site's real paper inside it (the look + layout picks). */
+function PaperSheet({ x, y, w, h }) {
+  const id = `ilx-ps-${useId().replace(/:/g, '')}`;
+  return (
+    <g>
+      <pattern id={id} patternUnits="userSpaceOnUse" x={x} y={y} width="640" height="640">
+        <image href={paperTooth} width="640" height="640" preserveAspectRatio="none" />
+      </pattern>
+      <rect x={x} y={y} width={w} height={h} className="ilx-art-sheet" />
+      <rect x={x} y={y} width={w} height={h} fill={`url(#${id})`} />
+      <rect x={x} y={y} width={w} height={h} className="ilx-art-edge" />
+    </g>
+  );
+}
+
 const Arrow = ({ d, tone = 'ink3', b = 'draw' }) => <path d={d} className="ilp-a-arrow" data-tone={tone} data-b={b} markerEnd="url(#ilp-art-head)" />;
 
 function Defs() {
@@ -476,114 +495,104 @@ const ART = {
       <text x="62" y="80" textAnchor="middle" className="ilp-a-cap">Second Breath → new</text>
     </g>
   ),
-  /* rev C · the site's look (fixed colours: these are pictures of the screens) */
+  /* rev E · the site's look: white sheets, fixed colours (pictures of the screens) */
   'look-a': (
-    <g>
+    <g className="ilx-art">
       <g data-b="pop">
-        <rect x="22" y="10" width="156" height="88" className="ilx-artpaper" />
-        <path d="M30 10v-6h22v6M56 10v-4h20v4M80 10v-4h20v4" className="ilx-pen ilx-pen--thin" />
-        <path d={hachure(31, 4, 20, 6, 2.5, 3)} className="ilx-cp" data-c="yellow" />
-        <text x="32" y="38" style={{ font: "italic 600 19px 'Fraunces', serif", fill: '#1d2433' }}>
-          What’s the idea?
-        </text>
-        <path d="M30 42 h148" stroke="rgba(255,216,74,0.7)" strokeWidth="7" />
-        <path d="M32 58 C60 54, 90 60, 118 56 M32 72 C54 69, 80 74, 104 70" className="ilx-pen ilx-pen--thin" data-c="blue" />
-        <path d={rect(124, 62, 44, 24, 5)} className="ilx-pen ilx-pen--thin" />
-        <path d={hachure(126, 64, 40, 20, 3, 6)} className="ilx-cp" data-c="yellow" />
-        <rect x="132" y="2" width="34" height="10" fill="rgba(127,224,181,0.7)" transform="rotate(6 149 7)" />
+        <PaperSheet x={44} y={4} w={112} h={100} />
+        <text x="66" y="24" className="ilx-art-t">Proof</text>
+        <path d="M66 31h64M66 37h50" className="ilx-art-rule ilx-art-rule--soft" />
+        <rect x="58" y="49" width="86" height="34" className="ilx-art-shadow" />
+        <rect x="56" y="45" width="88" height="36" className="ilx-art-print" />
+        <image href={heroPhone} x="59" y="48" width="82" height="30" preserveAspectRatio="xMidYMid slice" />
+        <path d="M66 91h68M66 97h52" className="ilx-art-rule ilx-art-rule--soft" />
       </g>
     </g>
   ),
   'look-b': (
-    <g>
+    <g className="ilx-art">
       <g data-b="pop">
-        <rect x="22" y="10" width="156" height="88" className="ilx-artpaper" />
-        <path d="M22 22h156M22 34h156M22 46h156M22 58h156M22 70h156M22 82h156M34 10v88M46 10v88M58 10v88M70 10v88M82 10v88M94 10v88M106 10v88M118 10v88M130 10v88M142 10v88M154 10v88M166 10v88" stroke="rgba(44,95,208,0.14)" strokeWidth="0.8" />
-        <rect x="26" y="14" width="148" height="80" fill="none" stroke="#1d2433" strokeWidth="1.4" />
-        <text x="32" y="32" style={{ font: "700 12px 'Space Mono', monospace", fill: '#1d2433', letterSpacing: 2 }}>
-          IDEAS LAB
-        </text>
-        <path d={rect(32, 42, 48, 30, 3)} className="ilx-pen ilx-pen--thin" />
-        <path d={hachure(33, 43, 46, 6, 2.5, 4)} className="ilx-cp" data-c="sky" />
-        <path d="M84 50 L104 40" className="ilx-pen ilx-pen--thin" data-c="blue" />
-        <circle cx="108" cy="38" r="6" fill="none" stroke="#2c5fd0" strokeWidth="1.3" />
-        <path d="M32 80 H96 M32 77 V83 M96 77 V83" className="ilx-pen ilx-pen--hair" data-c="blue" />
-        <rect x="120" y="74" width="54" height="20" fill="#f8f6ee" stroke="#1d2433" strokeWidth="1.2" />
-        <path d="M138 74v20M156 74v20" stroke="#1d2433" strokeWidth="0.8" />
+        <PaperSheet x={22} y={4} w={156} h={100} />
+        <text x="32" y="22" className="ilx-art-t">Proof</text>
+        <path d="M32 29h70" className="ilx-art-rule ilx-art-rule--soft" />
+        <path d="M124 16h40M124 22h32M124 28h36" className="ilx-art-rule ilx-art-rule--soft" style={{ strokeWidth: 1.1 }} />
+        {HERO_IMG ? <image href={HERO_IMG} x="22.5" y="38" width="155" height="30" preserveAspectRatio="xMidYMid slice" /> : <rect x="22.5" y="38" width="155" height="30" fill="#d9d4cc" />}
+        <path d="M32 76h70M32 84h70M32 92h56" className="ilx-art-rule ilx-art-rule--soft" />
+        <path d={rect(124, 76, 40, 20, 4, 0.4)} className="ilx-dw-ink ilx-dw-ink--thin" />
+        <path d="M118 86h6" stroke="#2f62c9" strokeWidth="0.8" />
+        <circle cx="114.5" cy="86" r="3.2" fill="none" stroke="#2f62c9" strokeWidth="1" />
       </g>
     </g>
   ),
   'look-c': (
-    <g>
+    <g className="ilx-art">
       <g data-b="pop">
-        <rect x="22" y="10" width="156" height="88" className="ilx-artpaper" style={{ fill: '#efe7d6' }} />
-        <path d={rect(28, 18, 56, 74, 3)} className="ilx-pen ilx-pen--thin" />
-        <rect x="33" y="24" width="46" height="18" rx="3" fill="rgba(200,222,196,0.8)" stroke="#1d2433" strokeWidth="1" />
-        <path d={ellipse(42, 56, 8, 8, 4)} className="ilx-pen ilx-pen--thin" />
-        <path d={ellipse(68, 56, 8, 8, 5)} className="ilx-pen ilx-pen--thin" />
-        <path d={hachure(52, 72, 26, 14, 3, 6)} className="ilx-cp" data-c="orange" />
-        <path d={rect(52, 72, 26, 14, 7)} className="ilx-pen ilx-pen--thin" />
-        <path d={rect(90, 18, 30, 74, 8)} className="ilx-pen ilx-pen--thin" />
-        {[96, 104, 112].map((x, i) => (
-          <g key={x}>
-            <path d={`M${x} 26 V86`} className="ilx-pen ilx-pen--hair" />
-            <rect x={x - 3} y={70 - i * 16} width="6" height="5" fill="#1d2433" />
+        <PaperSheet x={22} y={4} w={156} h={100} />
+        <text x="32" y="22" className="ilx-art-t">Proof</text>
+        <path d="M142 26 A18 18 0 0 1 172 26" fill="none" stroke="#1b1b1a" strokeWidth="1.2" />
+        <path d="M157 30 L164 17" stroke="#b3322a" strokeWidth="1.6" strokeLinecap="round" />
+        {Array.from({ length: 30 }, (_, i) => {
+          const a = 2 + Math.abs(Math.sin(i * 0.8) * 5 + Math.sin(i * 0.3) * 3);
+          return <path key={i} d={`M${32 + i * 4.6} ${48 - a} V${48 + a}`} stroke="#1b1b1a" strokeWidth="1.3" strokeLinecap="round" opacity="0.8" />;
+        })}
+        <path d="M32 40 V56" stroke="#b3322a" strokeWidth="1.4" />
+        {[0, 1].map((i) => (
+          <g key={i} transform={`rotate(${i ? 5 : -5} ${120 + i * 26} 84)`}>
+            <rect x={110 + i * 26 + 2} y="70" width="18" height="30" rx="3" fill="rgba(0,0,0,0.14)" style={{ filter: 'blur(1.5px)' }} />
+            <rect x={110 + i * 26} y="67" width="18" height="30" rx="3" fill="#1d1e22" />
+            <rect x={111.5 + i * 26} y="69" width="15" height="26" rx="1.5" fill="#fbf7f0" />
           </g>
         ))}
-        <path d={rect(126, 18, 46, 74, 9)} className="ilx-pen ilx-pen--thin" />
-        {Array.from({ length: 12 }, (_, i) => (
-          <path key={i} d={`M${130 + i * 3.4} ${44 - (3 + (i % 4) * 2.5)} V${44 + 3 + (i % 4) * 2.5}`} className="ilx-cp" data-c={i < 5 ? 'orange' : i < 9 ? 'teal' : 'pink'} />
-        ))}
+        <path d="M32 74h56M32 82h56M32 90h40" className="ilx-art-rule ilx-art-rule--soft" />
       </g>
     </g>
   ),
-  /* rev C · home layout */
+  /* rev E · home layout */
   'lay-capture': (
-    <g>
+    <g className="ilx-art">
       <g data-b="pop">
-        <rect x="24" y="12" width="152" height="86" className="ilp-a-sheet" />
-        <rect x="32" y="22" width="84" height="40" className="ilp-a-solid" data-tone="pencil" />
-        <text x="74" y="46" textAnchor="middle" className="ilp-a-code">idea?</text>
-        <path d="M126 26h42M126 36h42M126 46h42M126 56h28" className="ilp-a-hair" />
-        {[0, 1, 2, 3].map((i) => (
-          <rect key={i} x={32 + i * 36} y="70" width="30" height="20" className="ilp-a-sheet" data-tone="later" />
-        ))}
+        <PaperSheet x={24} y={8} w={152} h={86} />
+        <DBox x={60} y={18} w={80} h={24} seed={3} over={6} />
+        <path d="M60 50h48M60 56h40" className="ilx-art-rule ilx-art-rule--soft" />
+        <path d={hachure(60, 62, 24, 7, 2.4, 9)} className="ilx-dw-hatch ilx-dw-hatch--dark" />
+        <rect x="60" y="62" width="24" height="7" fill="none" stroke="#1b1b1a" strokeWidth="1.1" />
+        <path d="M60 78h80M60 85h80" className="ilx-art-rule ilx-art-rule--soft" />
       </g>
-      <text x="100" y="108" textAnchor="middle" className="ilp-a-cap">box · inbox · plans</text>
+      <text x="100" y="106" textAnchor="middle" className="ilp-a-cap">field · inbox · ideas</text>
     </g>
   ),
-  'lay-board': (
-    <g>
+  'lay-list': (
+    <g className="ilx-art">
       <g data-b="pop">
-        <rect x="24" y="12" width="152" height="86" className="ilp-a-sheet" />
-        {[0, 1, 2, 3].map((i) => (
+        <PaperSheet x={24} y={8} w={152} h={86} />
+        <DBox x={34} y={16} w={132} h={13} seed={4} over={5} />
+        {[0, 1, 2, 3, 4].map((i) => (
           <g key={i}>
-            <path d={`M${32 + i * 36} 28h28`} className="ilp-a-line" />
-            {Array.from({ length: [3, 2, 1, 1][i] }, (_, j) => (
-              <rect key={j} x={32 + i * 36} y={34 + j * 20} width="28" height="15" className="ilp-a-sheet" data-tone="later" />
-            ))}
+            <path d={`M34 ${42 + i * 11}h${50 + ((i * 23) % 30)}`} className="ilx-art-rule" />
+            <path d={`M128 ${42 + i * 11}h26`} className="ilx-art-rule ilx-art-rule--soft" />
           </g>
         ))}
-        <circle cx="162" cy="20" r="6" className="ilp-a-solid" data-tone="pencil" />
-        <path d="M162 17v6M159 20h6" className="ilp-a-line" />
       </g>
-      <text x="100" y="108" textAnchor="middle" className="ilp-a-cap">columns · a + button</text>
+      <text x="100" y="106" textAnchor="middle" className="ilp-a-cap">one list, newest first</text>
     </g>
   ),
   'lay-console': (
-    <g>
+    <g className="ilx-art">
       <g data-b="pop">
-        <rect x="24" y="12" width="152" height="86" className="ilp-a-sheet" />
-        <rect x="32" y="22" width="52" height="68" className="ilp-a-sheet" data-tone="later" />
-        <rect x="38" y="28" width="40" height="16" className="ilp-a-solid" data-tone="pencil" />
-        <circle cx="46" cy="58" r="6" className="ilp-a-sheet" />
-        <circle cx="66" cy="58" r="6" className="ilp-a-sheet" />
-        <rect x="92" y="22" width="22" height="68" className="ilp-a-sheet" data-tone="later" />
-        <path d="M98 30v52M108 30v52" className="ilp-a-hair" />
-        <rect x="122" y="22" width="46" height="68" className="ilp-a-sheet" data-tone="later" />
-        <path d="M128 40h34M128 52h34M128 62h26" className="ilp-a-hair" />
+        <PaperSheet x={24} y={8} w={152} h={86} />
+        <DBox x={34} y={18} w={56} h={18} seed={3} over={5} />
+        <path d={ellipse(48, 56, 8, 8, 4)} className="ilx-dw-ink ilx-dw-ink--thin" />
+        <path d={ellipse(76, 56, 8, 8, 5)} className="ilx-dw-ink ilx-dw-ink--thin" />
+        <rect x="34" y="74" width="56" height="9" fill="none" stroke="#1b1b1a" strokeWidth="1.2" />
+        {[0, 1, 2, 3, 4].map((i) => (
+          <g key={i}>
+            <rect x={108 + i * 14} y="18" width="1.6" height="66" fill="#1b1b1a" opacity="0.5" />
+            <path d={hachure(104 + i * 14, [72, 72, 56, 42, 26][i], 9.6, 7, 2.4, i + 3)} className="ilx-dw-hatch ilx-dw-hatch--dark" />
+            <rect x={104 + i * 14} y={[72, 72, 56, 42, 26][i]} width="9.6" height="7" fill="none" stroke="#1b1b1a" strokeWidth="1.1" />
+          </g>
+        ))}
       </g>
-      <text x="100" y="108" textAnchor="middle" className="ilp-a-cap">two decks · a mixer</text>
+      <text x="100" y="106" textAnchor="middle" className="ilp-a-cap">new idea · a fader per idea</text>
     </g>
   ),
   /* rev C · sign-in */

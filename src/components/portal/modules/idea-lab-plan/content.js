@@ -11,7 +11,7 @@ export const META = {
   kicker: 'Personal · a plan for planning · its own site · not built yet',
   standfirst: 'Jot an idea on your phone, plus personal or business and how deep. At your next terminal it becomes a drawn plan you skim in a minute, pick from and mark up. Only the approved plan becomes staged build prompts.',
   status: 'revised',
-  rev: 'D',
+  rev: 'E',
   date: '1 Dec 2026',
 };
 
@@ -33,7 +33,7 @@ export const CHAPTERS = [
 /* ── at a glance: this page's own, in the format every plan will open with ── */
 export const GLANCE = [
   { k: 'What', v: 'Jot an idea anywhere; at your next terminal a small team draws a plan you skim, pick from and approve.', to: 'workflow' },
-  { k: 'Its own site', v: 'Its own repo and Worker on a subdomain. Three paper-and-pen looks and three layouts to pick from.', to: 'site' },
+  { k: 'Its own site', v: 'Its own repo and Worker on a subdomain. Three looks on white paper and three layouts to pick from.', to: 'site' },
   { k: 'Capture', v: 'Type or dictate on your phone and it waits in an inbox. “Plan my new ideas” at a terminal pulls the newest.', to: 'capture' },
   { k: 'Two settings', v: 'Personal or business, and tier 3 quick, 2 standard or 1 deep. Unsaid means personal · tier 2.', to: 'format' },
   { k: 'Designs', v: 'Every plan gives you designs to pick from: two wireframes at tier 3, two directions at tier 2, three at tier 1.', to: 'format' },
@@ -246,14 +246,20 @@ export const EXPORT_TEXT = 'Uploading the PDF hands that plan to Google. Fine fo
 
 /* ── 02 · the site ───────────────────────────────────────────────────────── */
 export const SITE_URL = 'ideas-lab.jameswigfield.com';
-export const SITE_TEXT = 'Every look is paper you could photograph: pen lines that wobble, coloured pencil, a red pencil for your notes. Ideas Lab gets its own repo, Worker, subdomain and password.';
+export const SITE_TEXT = 'Every look is white paper and one typewriter face, Courier Prime. Only diagrams are drawn by hand; pictures of an idea are real renders and screenshots. Ideas Lab gets its own repo, Worker, subdomain and password.';
+// the three notes beside the phones in figure 2.1
+export const SITE_NOTES = [
+  { k: 'Paper', v: 'White paper with real grain, Courier Prime throughout. Hand-drawn lines only in diagrams.' },
+  { k: 'Phone first', v: 'New idea is one screen and one tap. Kind, tier and “for” can stay on unsure.' },
+  { k: 'Nothing runs on the phone', v: 'The phone only writes. Planning waits for a terminal, so it costs nothing until you ask.' },
+];
 export const WIRE_TEXT = 'Wireframes settle what goes where; the looks above settle how it feels. Any look works on any layout, so pick each on its own.';
 export const HOST_TEXT = 'One Worker serves the site and its API. D1 holds the rows, R2 the pictures and voice notes. Your phone and the terminal talk to the same API with the same password.';
 // the three looks: the switcher in figure 2.1 and decision “look”
 export const LOOKS = [
-  { id: 'a', name: 'Sketchbook', line: 'A notebook spread: dot-grid paper, ballpoint writing, highlighter, tape and coloured tabs.' },
-  { id: 'b', name: 'Drafting sheet', line: 'An engineering drawing: grid paper, numbered balloons, dimension lines and a title block.' },
-  { id: 'c', name: 'Paper console', line: 'DJ software sketched on paper: a capture deck, a mixer of your ideas, knobs, faders and pads.' },
+  { id: 'a', name: 'Typed report', line: 'One centred typed column, like a typed report. Pictures of the idea are prints laid on the page, numbered as plates.' },
+  { id: 'b', name: 'Wide margin', line: 'A text column with a wide right margin for notes, captions and small diagrams. Pictures run the full width of the page.' },
+  { id: 'c', name: 'Instrument', line: 'A calm panel: a fader for each idea, a meter for the verdict, the stages as a waveform. Phones lie on the paper.' },
 ];
 export const SITE_ARCH = {
   tiers: [
@@ -612,11 +618,11 @@ export const DECISIONS = [
     chapter: 'site',
     q: 'Which look for the site?',
     rec: 'a',
-    hint: 'e.g. C’s layout with A’s highlighter and tape',
+    hint: 'e.g. A, with C’s faders on the home page',
     options: [
-      { id: 'a', label: 'A · Sketchbook', line: 'Warm and personal: your notebook, with tabs, tape and a highlighter.', art: 'look-a' },
-      { id: 'b', label: 'B · Drafting sheet', line: 'Precise and technical: every page a drawing sheet with balloons.', art: 'look-b' },
-      { id: 'c', label: 'C · Paper console', line: 'The most fun: decks, a mixer and pads, all drawn in pen.', art: 'look-c' },
+      { id: 'a', label: 'Typed report', line: 'One centred typed column; pictures as numbered plates.', art: 'look-a' },
+      { id: 'b', label: 'Wide margin', line: 'Notes, captions and small diagrams in a margin beside the text.', art: 'look-b' },
+      { id: 'c', label: 'Instrument', line: 'Faders, a meter and a waveform; phones lying on the paper.', art: 'look-c' },
     ],
   },
   {
@@ -626,9 +632,9 @@ export const DECISIONS = [
     rec: 'a',
     hint: 'e.g. A on the phone, B on the PC',
     options: [
-      { id: 'a', label: 'Capture first', line: 'A big “what’s the idea?” box, then the inbox, then recent plans.', art: 'lay-capture' },
-      { id: 'b', label: 'Board first', line: 'Every idea in columns by where it’s up to; a + button opens capture.', art: 'lay-board' },
-      { id: 'c', label: 'Console', line: 'Two decks and a mixer: capture left, the plan right, ideas as channels.', art: 'lay-console' },
+      { id: 'a', label: 'Capture first', line: 'The New idea field leads, with the inbox and your ideas under it.', art: 'lay-capture' },
+      { id: 'b', label: 'List first', line: 'Every idea in one list, newest first, with its status. New idea is a line at the top.', art: 'lay-list' },
+      { id: 'c', label: 'Console', line: 'New idea on the left, a fader for each idea on the right.', art: 'lay-console' },
     ],
   },
   {

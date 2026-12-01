@@ -626,12 +626,12 @@ export function Skill() {
 export function Site() {
   return (
     <Chapter id="site" n="02" of={OF} rev={C.META.rev} status={C.META.status} kicker="Its own repo, its own Worker" title="The site" by="designer">
-      <Fig n="2.1" caption="Three looks for the new site, all paper and pen, each drawn as real screens: home, a new idea and the inbox on a phone, and a plan. Switch between them; the tab under your pick says so." by="designer" className="ilp-fig--wide">
+      <Fig n="2.1" caption="Three looks for the new site, each drawn as real screens: home, a new idea and the inbox on a phone, and an idea’s plan page. Switch between them; the tab under your pick says so." by="designer" className="ilp-fig--wide">
         <SiteMocks />
       </Fig>
       <Text>{C.SITE_TEXT}</Text>
       <D id="look" />
-      <Fig n="2.2" caption="Three layouts as pencil wireframes, desktop and phone: lead with capture, with the board, or with a console of decks." by="designer" className="ilp-fig--wide">
+      <Fig n="2.2" caption="Three layouts as drafting wireframes, desktop and phone: lead with the New idea field, with one list of ideas, or with a fader for each idea." by="designer" className="ilp-fig--wide">
         <Wireframes />
       </Fig>
       <Text>{C.WIRE_TEXT}</Text>
@@ -707,6 +707,7 @@ export function BuildPath({ promptFor }) {
               { rev: 'B', status: 'revised', by: 'editor', what: 'Your notes: kind (personal or business) × tier 1–3, business tier 3 without pricing or competitors; an At a glance screen on every plan; Export PDF + a video-overview prompt; the build cut into stages, one prompt each. New chapters 02–03, 3 new decisions.' },
               { rev: 'C', status: 'revised', by: 'editor', what: 'Your notes: Ideas Lab becomes its own site (its own repo, Worker, subdomain and password), with three looks and two layouts drawn to pick from; capture from your phone into an inbox the skill pulls at a terminal; every plan gives 2–3 design options by tier. New chapters 02–03, five build stages.' },
               { rev: 'D', status: 'revised', by: 'designer', what: 'Your note: the looks felt like a generic AI site. Redrawn as paper you could photograph: textured paper, pen lines, coloured pencil, red-pencil notes. A Sketchbook, B Drafting sheet, C Paper console (DJ-software layout); three pencil wireframe layouts.' },
+              { rev: 'E', status: 'revised', by: 'designer', what: 'Your notes: rev D was cluttered and AI-sloppy. Redrawn on white photographed paper in Courier Prime with lots of space: A Typed report, B Wide margin, C Instrument. Hand-drawn lines only in diagrams; real renders and screenshots of the idea; layouts: capture, list or console first.' },
             ]}
           />
         </div>
@@ -716,7 +717,7 @@ export function BuildPath({ promptFor }) {
       </Fig>
       <Text>{C.LEDGER_TEXT}</Text>
       <Fig n="10.4" caption="Building Ideas Lab, in the stage format every plan will use: five stages, one session and one prompt each. Your picks go with whatever you copy." by="architect" className="ilp-fig--wide" id="build-prompt">
-        <Stages stages={C.BUILD_STAGES} promptFor={(s) => promptFor(s.n)} tail={tail} slug="idea-lab" status="revised · rev D" />
+        <Stages stages={C.BUILD_STAGES} promptFor={(s) => promptFor(s.n)} tail={tail} slug="idea-lab" status="revised · rev E" />
       </Fig>
     </Chapter>
   );

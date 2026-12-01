@@ -87,9 +87,16 @@ export function arrow(x1, y1, x2, y2, seed = 1, bend = 0.18) {
   return `M${f(x1)} ${f(y1)} Q${f(mx)} ${f(my)} ${f(x2)} ${f(y2)} M${f(x2 - Math.cos(a - s) * h)} ${f(y2 - Math.sin(a - s) * h)} L${f(x2)} ${f(y2)} L${f(x2 - Math.cos(a + s) * h)} ${f(y2 - Math.sin(a + s) * h)}`;
 }
 
-/** A loose underline / scribble under a word. */
-export function swoosh(x, y, w, seed = 1) {
-  const r = rng(seed);
-  return `M${f(x)} ${f(y + r() * 2)} C${f(x + w * 0.3)} ${f(y - 3 + r() * 2)}, ${f(x + w * 0.65)} ${f(y + 3 + r() * 2)}, ${f(x + w)} ${f(y - 1 + r() * 2)}`;
+/** A hand-drawn arc (angles in degrees, 0 = east, clockwise on screen). */
+export function arc(cx, cy, r, a0, a1, seed = 1, j = 1) {
+  const g = rng(seed);
+  const n = Math.max(8, Math.round(Math.abs(a1 - a0) / 6));
+  let d = '';
+  for (let i = 0; i <= n; i += 1) {
+    const a = ((a0 + ((a1 - a0) * i) / n) * Math.PI) / 180;
+    const k = r + (g() - 0.5) * 0.9 * j;
+    d += `${i ? ' L' : 'M'}${f(cx + Math.cos(a) * k)} ${f(cy + Math.sin(a) * k)}`;
+  }
+  return d;
 }
 

@@ -1,18 +1,20 @@
 import { useId } from 'react';
-import { line, rect, ellipse, hachure } from './sketch';
+import { line, rect, ellipse, hachure, arrow } from './sketch';
 
 /* ============================================================================
-   IDEAS LAB · PLAN — the "drawn on paper" kit behind the site mock-ups.
-     <PaperDefs>     the SVG filters, rendered once per page:
-                       #ilx-rough   a pen line's wobble (displacement)
-                       #ilx-pencil  wobble + graphite grain
-                       #ilx-marker  a felt-tip's soft, bleeding edge
-     line/rect/ellipse/hachure(…)   sketchy SVG path data, the way rough.js
-                     draws: two loose passes per stroke, deterministic per seed
-     <Sk>            an SVG sheet for those paths
-     <Thumb>         pen sketches of the made-up ideas, coloured in pencil
-   HTML boxes get their drawn outline from CSS (.ilx-ink / .ilx-pencil, a
-   filtered ::before), so text inside stays crisp.
+   IDEAS LAB · PLAN — the drawing kit behind the site mock-ups (rev E).
+   Only diagrams and instruments are drawn by hand; every word is typed.
+     <PaperDefs>   the SVG filters, rendered once per page:
+                     #ilx-rough   an ink line's wobble (displacement)
+                     #ilx-pencil  wobble + graphite grain (construction pencil)
+     <Sk>          an SVG sheet for sketch.js paths
+     drafting parts, the line of a drawing sheet: blue construction pencil
+     that runs past the corners, ink on top, numbered balloons, dimension
+     lines with a typed value
+       <DBox> <Balloon> <Dim> <DimV> <Leader> <Arr>
+     <Knob>        a rotary control drawn in ink + graphite (look C)
+   The paper itself is CSS (.ilx-paper in site-mocks.css): two WebPs made by
+   tools/idea-lab-plan/paper/make_paper.py.
    ========================================================================== */
 
 export function PaperDefs() {
@@ -21,19 +23,14 @@ export function PaperDefs() {
       <defs>
         <filter id="ilx-rough" x="-4%" y="-8%" width="108%" height="116%">
           <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="4" result="w" />
-          <feDisplacementMap in="SourceGraphic" in2="w" scale="3.2" xChannelSelector="R" yChannelSelector="G" />
+          <feDisplacementMap in="SourceGraphic" in2="w" scale="2.6" xChannelSelector="R" yChannelSelector="G" />
         </filter>
         <filter id="ilx-pencil" x="-4%" y="-8%" width="108%" height="116%">
           <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="9" result="w" />
-          <feDisplacementMap in="SourceGraphic" in2="w" scale="2.6" xChannelSelector="R" yChannelSelector="G" result="d" />
+          <feDisplacementMap in="SourceGraphic" in2="w" scale="2.2" xChannelSelector="R" yChannelSelector="G" result="d" />
           <feTurbulence type="fractalNoise" baseFrequency="1.2" numOctaves="1" seed="2" result="g" />
           <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.4 1.75" result="ga" />
           <feComposite in="d" in2="ga" operator="in" />
-        </filter>
-        <filter id="ilx-marker" x="-4%" y="-10%" width="108%" height="120%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="13" result="w" />
-          <feDisplacementMap in="SourceGraphic" in2="w" scale="5" xChannelSelector="R" yChannelSelector="G" result="d" />
-          <feGaussianBlur in="d" stdDeviation="0.35" />
         </filter>
       </defs>
     </svg>
@@ -48,97 +45,117 @@ export function Sk({ w, h, className = '', children, label }) {
   );
 }
 
-/* ── pen sketches of the made-up ideas ───────────────────────────────────── */
-const HEROES = {
-  proof: (s) => (
-    <>
-      <path d={hachure(24, 52, 64, 28, 4.5, s)} className="ilx-cp" data-c="amber" />
-      <path d={ellipse(56, 64, 34, 16, s)} className="ilx-pen" />
-      <path d={`M36 60 C46 52, 60 52, 74 58 M44 68 C54 62, 64 62, 72 66`} className="ilx-pen ilx-pen--thin" />
-      <path d={rect(104, 18, 34, 64, s + 3)} className="ilx-pen" />
-      <path d={hachure(108, 28, 26, 22, 4, s + 5)} className="ilx-cp" data-c="sky" />
-      <path d={`M110 60h22 M110 67h16`} className="ilx-pen ilx-pen--thin" />
-    </>
-  ),
-  tide: (s) => (
-    <>
-      <path d={hachure(8, 58, 144, 34, 5, s)} className="ilx-cp" data-c="sky" />
-      <path d="M6 58 C30 44, 50 44, 76 58 S126 72, 154 52" className="ilx-pen" />
-      <path d="M6 70 C34 60, 54 62, 80 70 S130 80, 154 66" className="ilx-pen ilx-pen--thin" />
-      <path d={line(116, 16, 116, 48, s + 2)} className="ilx-pen" />
-      <path d="M116 16 L138 23 L116 31" className="ilx-pen" />
-      <path d={hachure(117, 18, 18, 12, 3.5, s + 4)} className="ilx-cp" data-c="red" />
-    </>
-  ),
-  kiln: (s) => (
-    <>
-      <path d={hachure(50, 34, 60, 54, 5, s)} className="ilx-cp" data-c="pink" />
-      <path d="M48 90 V50 A32 32 0 0 1 112 50 V90" className="ilx-pen" />
-      <path d={line(40, 90, 120, 90, s + 3)} className="ilx-pen" />
-      <path d="M80 80 C68 70, 76 60, 80 52 C86 62, 94 70, 80 80" className="ilx-pen" />
-      <path d={hachure(72, 56, 16, 22, 3, s + 7)} className="ilx-cp" data-c="amber" />
-    </>
-  ),
-  garden: (s) => (
-    <>
-      <path d={hachure(24, 62, 112, 22, 5, s)} className="ilx-cp" data-c="amber" />
-      <path d={rect(24, 62, 112, 22, s + 1)} className="ilx-pen" />
-      {[44, 66, 88, 110].map((x, i) => (
-        <g key={x}>
-          <path d={`M${x} 62 v-16 M${x} 50 c-7 -2 -9 -9 -9 -12 M${x} 48 c7 -2 9 -9 9 -12`} className="ilx-pen" />
-          <path d={hachure(x - 9, 36, 18, 10, 3, s + 9 + i)} className="ilx-cp" data-c="green" />
-        </g>
-      ))}
-    </>
-  ),
-  market: (s) => (
-    <>
-      {[0, 1, 2].map((i) => (
-        <g key={i}>
-          <path d={hachure(18 + i * 44, 40, 36, 14, 4, s + i)} className="ilx-cp" data-c={['red', 'amber', 'green'][i]} />
-          <path d={`M${18 + i * 44} 54 l18 -16 l18 16 v30 h-36 z`} className="ilx-pen" />
-        </g>
-      ))}
-      <path d={ellipse(136, 20, 7, 7, s + 6)} className="ilx-pen" />
-    </>
-  ),
-};
-
-export function Thumb({ hero, seed = 3, className = '' }) {
-  const draw = HEROES[hero] || HEROES.market;
+/* ── drafting parts ──────────────────────────────────────────────────────── */
+/** A box the drafting way: construction lines past the corners, ink on top. */
+export function DBox({ x, y, w, h, seed = 1, over = 9, hatch = false }) {
+  const con = [line(x - over, y, x + w + over, y, seed, 0.35), line(x - over, y + h, x + w + over, y + h, seed + 3, 0.35), line(x, y - over, x, y + h + over, seed + 5, 0.35), line(x + w, y - over, x + w, y + h + over, seed + 7, 0.35)].join(' ');
   return (
-    <Sk w={160} h={100} className={`ilx-thumb ${className}`}>
-      {draw(seed)}
-    </Sk>
+    <g>
+      <path d={con} className="ilx-dw-con" />
+      {hatch && <path d={hachure(x + 2, y + 2, w - 4, h - 4, 4.5, seed + 13)} className="ilx-dw-hatch" />}
+      <path d={rect(x, y, w, h, seed + 9, 0.6)} className="ilx-dw-ink" />
+    </g>
   );
 }
 
-/* ── controls drawn as hardware (look C) ─────────────────────────────────── */
-export function Knob({ label, opts, on, seed = 1, c = 'orange' }) {
+/** A numbered balloon (typed number, pencil circle). */
+export function Balloon({ x, y, n, r = 9, seed = 1 }) {
+  return (
+    <g>
+      <circle cx={x} cy={y} r={r} className="ilx-dw-knock" />
+      <path d={ellipse(x, y, r, r, seed + n * 7, 0.5)} className="ilx-dw-blue" />
+      <text x={x} y={y + 3.8} textAnchor="middle" className="ilx-dw-t ilx-dw-t--blue">
+        {n}
+      </text>
+    </g>
+  );
+}
+
+/** A leader from a balloon to the part it names (pencil, a dot at the part). */
+export function Leader({ x1, y1, x2, y2, seed = 1 }) {
+  return (
+    <g>
+      <path d={line(x1, y1, x2, y2, seed, 0.3)} className="ilx-dw-blue ilx-dw-blue--thin" />
+      <circle cx={x2} cy={y2} r="1.8" className="ilx-dw-dot" />
+    </g>
+  );
+}
+
+function head(x, y, ang, s = 7) {
+  const a1 = ang + Math.PI - 0.38;
+  const a2 = ang + Math.PI + 0.38;
+  return `M${(x + Math.cos(a1) * s).toFixed(1)} ${(y + Math.sin(a1) * s).toFixed(1)} L${x} ${y} L${(x + Math.cos(a2) * s).toFixed(1)} ${(y + Math.sin(a2) * s).toFixed(1)}`;
+}
+
+/** A horizontal dimension line: extension ticks, arrowheads, a typed value above. */
+export function Dim({ x1, x2, y, label, seed = 1, ext = 10 }) {
+  return (
+    <g>
+      <path d={`${line(x1, y - ext, x1, y + 4, seed, 0.25)} ${line(x2, y - ext, x2, y + 4, seed + 2, 0.25)}`} className="ilx-dw-blue ilx-dw-blue--thin" />
+      <path d={`${line(x1 + 1, y, x2 - 1, y, seed + 4, 0.3)} ${head(x1 + 1, y, Math.PI)} ${head(x2 - 1, y, 0)}`} className="ilx-dw-blue" />
+      <text x={(x1 + x2) / 2} y={y - 5} textAnchor="middle" className="ilx-dw-t ilx-dw-t--blue ilx-dw-t--sm">
+        {label}
+      </text>
+    </g>
+  );
+}
+
+/** A vertical dimension line, the value typed beside it. */
+export function DimV({ x, y1, y2, label, seed = 1, ext = 10 }) {
+  return (
+    <g>
+      <path d={`${line(x - ext, y1, x + 4, y1, seed, 0.25)} ${line(x - ext, y2, x + 4, y2, seed + 2, 0.25)}`} className="ilx-dw-blue ilx-dw-blue--thin" />
+      <path d={`${line(x, y1 + 1, x, y2 - 1, seed + 4, 0.3)} ${head(x, y1 + 1, -Math.PI / 2)} ${head(x, y2 - 1, Math.PI / 2)}`} className="ilx-dw-blue" />
+      <text x={x + 9} y={(y1 + y2) / 2 + 4} className="ilx-dw-t ilx-dw-t--blue ilx-dw-t--sm">
+        {label}
+      </text>
+    </g>
+  );
+}
+
+/** An ink arrow between two parts. */
+export function Arr({ x1, y1, x2, y2, seed = 1, bend = 0 }) {
+  return <path d={arrow(x1, y1, x2, y2, seed, bend)} className="ilx-dw-ink ilx-dw-ink--thin" />;
+}
+
+/* ── an instrument: a rotary selector in ink + graphite (look C) ────────────
+   Like a hi-fi input selector: the positions are typed in a column to the
+   right, each with a tick on the dial; the pointer turns to the one that's on. */
+export function Knob({ label, opts, on, seed = 1 }) {
   const clip = `ilx-knob-${useId().replace(/:/g, '')}`;
   const i = Math.max(0, opts.indexOf(on));
-  const span = 240;
-  const a0 = -210;
-  const ang = (k) => ((a0 + (span * k) / Math.max(1, opts.length - 1)) * Math.PI) / 180;
-  const cx = 60;
-  const cy = 54;
+  const cx = 30;
+  const cy = 44;
+  const lx = 74;
+  const ly = (k) => cy + (k - (opts.length - 1) / 2) * 16;
+  const ang = (k) => Math.atan2(ly(k) - 4 - cy, lx - cx);
+  const at = (k, r) => [cx + Math.cos(ang(k)) * r, cy + Math.sin(ang(k)) * r];
+  const tip = at(i, 17);
   return (
     <figure className="ilx-knob">
-      <Sk w={120} h={100} label={`${label}: ${on}`}>
-        <path d={ellipse(cx, cy, 24, 24, seed)} className="ilx-pen" />
-        <path d={ellipse(cx, cy, 17, 17, seed + 4)} className="ilx-pen ilx-pen--thin" />
-        <clipPath id={clip}>
-          <circle cx={cx} cy={cy} r="17" />
-        </clipPath>
-        <path d={hachure(cx - 17, cy - 17, 34, 34, 4, seed + 2)} className="ilx-cp" data-c={c} clipPath={`url(#${clip})`} />
-        <path d={line(cx, cy, cx + Math.cos(ang(i)) * 21, cy + Math.sin(ang(i)) * 21, seed + 6)} className="ilx-pen ilx-pen--bold" />
-        {opts.map((o, k) => (
-          <text key={o} x={cx + Math.cos(ang(k)) * 40} y={cy + Math.sin(ang(k)) * 36 + 4} textAnchor="middle" className="ilx-knob__t" data-on={k === i || undefined}>
-            {o}
-          </text>
-        ))}
-      </Sk>
       <figcaption>{label}</figcaption>
+      <Sk w={160} h={88} label={`${label}: ${on}`}>
+        <path d={ellipse(cx, cy, 23, 23, seed)} className="ilx-dw-ink" />
+        <clipPath id={clip}>
+          <circle cx={cx} cy={cy} r="16" />
+        </clipPath>
+        <path d={hachure(cx - 16, cy - 16, 32, 32, 4, seed + 2)} className="ilx-dw-hatch" clipPath={`url(#${clip})`} />
+        <path d={ellipse(cx, cy, 16, 16, seed + 4)} className="ilx-dw-ink ilx-dw-ink--thin" />
+        {opts.map((o, k) => {
+          const [x1, y1] = at(k, 27);
+          const [x2, y2] = at(k, 33);
+          return (
+            <g key={o}>
+              <path d={line(x1, y1, x2, y2, seed + k + 9, 0.15)} className="ilx-dw-ink ilx-dw-ink--thin" />
+              <text x={lx} y={ly(k)} className="ilx-dw-t ilx-knob__t" data-on={k === i || undefined}>
+                {o}
+              </text>
+            </g>
+          );
+        })}
+        <path d={line(cx, cy, tip[0], tip[1], seed + 6, 0.2)} className="ilx-dw-ink ilx-dw-ink--bold" />
+        <circle cx={tip[0]} cy={tip[1]} r="2.6" className="ilx-dw-reddot" />
+      </Sk>
     </figure>
   );
 }

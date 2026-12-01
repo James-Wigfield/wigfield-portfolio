@@ -208,7 +208,7 @@ for (const theme of THEMES) {
     shown: document.querySelector('.ilx-mocks')?.dataset.dir,
     cap: document.querySelector('#ch-capture .ilx-ph')?.className || '',
   }));
-  ok(lookC.tab.includes('Paper console') && lookC.shown === 'c' && lookC.cap.includes('ilx-ph--c'), 'the mock-ups follow the look pick (tab, screens, capture phone)', JSON.stringify(lookC));
+  ok(lookC.tab.includes('Instrument') && lookC.shown === 'c' && lookC.cap.includes('ilx-ph--c'), 'the mock-ups follow the look pick (tab, screens, capture phone)', JSON.stringify(lookC));
   await page.evaluate(() => document.querySelectorAll('.ilx-tab')[1].click());
   await sleep(150);
   const tabB = await page.evaluate(() => ({ shown: document.querySelector('.ilx-mocks').dataset.dir, home: Boolean(document.querySelector('.ilx-mocks .ilx-b')) }));

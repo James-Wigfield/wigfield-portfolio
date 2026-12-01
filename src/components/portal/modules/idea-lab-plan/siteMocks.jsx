@@ -4,20 +4,31 @@ import { Phone, Browser } from './kit/Device';
 import { Micro } from './kit/Base';
 import { usePicks, choiceOf } from './kit/picks';
 import { PROOF } from './specimen/proof';
-import { Sk, Thumb, Knob } from './paper';
-import { line, rect, ellipse, hachure, arrow, swoosh } from './sketch';
+import { HERO_IMG } from './heroImg';
+import shotList from './specimen/shot-list.webp';
+import shotTray from './specimen/shot-tray.webp';
+import heroPhone from './specimen/proof-hero-phone.webp';
+import deviceList from './specimen/device-list.webp';
+import deviceTray from './specimen/device-tray.webp';
+import { Sk, DBox, Balloon, Leader, Dim, DimV, Arr, Knob } from './paper';
+import { line, rect, ellipse, hachure, arc } from './sketch';
 import * as C from './content';
 
 /* ============================================================================
-   IDEAS LAB · PLAN — mock-ups of the new site (chapter 02), rev D: every
-   screen is paper, drawn in pen and pencil with a few colours.
-     A · Sketchbook      a notebook spread: ballpoint, highlighter, tape
-     B · Drafting sheet  an engineering drawing: zones, balloons, title block
-     C · Paper console   DJ-software layout sketched on paper: two decks + a
-                         mixer of ideas, knobs, faders, pads
-   Each look: home (desktop), new idea + inbox (phone), a plan (desktop).
-   Then the three layouts as pencil wireframes. Screens keep their own
-   colours in every portal theme, like a photo of the page would.
+   IDEAS LAB · PLAN — mock-ups of the new site (chapter 02), rev E.
+   White paper, Courier Prime, lots of air. Only diagrams and instruments
+   are drawn by hand; pictures of the idea are real files (a Cycles render,
+   headless-Edge shots of the specimen's screens, phones rendered lying on
+   a shadow catcher).
+     A · Typescript    one centred typed column; pictures are prints laid on
+                       the page, numbered as plates
+     B · Wide margin   a text column + a wide right margin for notes,
+                       captions and small diagrams; pictures run full width
+     C · Instrument    a calm panel: a fader per idea, a verdict meter, the
+                       stages as a waveform; devices lie on the paper
+   Each look: home (desktop), new idea + inbox (phone), an idea's plan page
+   (desktop). Then the three layouts as drafting wireframes. Screens keep
+   their own colours in every portal theme, like photos of the page.
    Desktop screens are laid out at a fixed width and zoomed to fit.
    All ideas shown are made up.
    ========================================================================== */
@@ -37,745 +48,258 @@ export function Scaled({ w = DESK_W, children, className = '' }) {
   );
 }
 
-const ICON = {
-  mic: 'M12 3.5a3 3 0 0 1 3 3v5.5a3 3 0 0 1-6 0V6.5a3 3 0 0 1 3-3zM5.8 11.6a6.2 6.2 0 0 0 12.4 0M12 18v3',
-  cam: 'M4 8.2h3.2l2-3h5.6l2 3H20v10.6H4zM12 10.6a3.3 3.3 0 1 1 0 6.6 3.3 3.3 0 0 1 0-6.6z',
-  arrow: 'M4.5 12.2c4.8-.4 9.6-.2 14.6 0M13.5 6.6l5.8 5.6-5.8 5.4',
-  doc: 'M7 3.2h7.2l3.8 3.9v13.7H7zM14 3.4v4h4M9.8 13h5.2M9.8 16.6h5',
-  play: 'M8 5.6v12.8l10.2-6.5z',
-  down: 'M6.2 9.4l5.8 5.6 5.8-5.6',
-  back: 'M15 5.8l-6.2 6.2 6.2 6.2',
-  plus: 'M12 5v14M5 12h14',
-};
-function I({ n, s = 16 }) {
-  return (
-    <svg viewBox="0 0 24 24" width={s} height={s} className="ilx-i" aria-hidden="true">
-      <path d={ICON[n]} />
-    </svg>
-  );
-}
-
-const STATE = { waiting: 'waiting for a terminal', pulled: 'pulled · planning', planned: 'planned · open the draft' };
+/* ── the made-up content every look shows ────────────────────────────────── */
 const TYPED = 'night market stall finder, a map of what’s open tonight and what each stall has';
 const WAITING = C.INBOX.filter((i) => i.state === 'waiting');
+const SHORT = { i1: 'Night market', i2: 'Glaze recipes' };
+const kt = (s) => {
+  const [k, t] = s.split(' · ');
+  return `${k} ·\u00a0tier ${t === '?' ? 'unsure' : t}`;
+};
+/** meta lines: the dot stays with the word after it, so no line ends on a dot */
+const meta = (...xs) => xs.filter(Boolean).join(' ·\u00a0');
+/** one set of status words everywhere: planned · approved · building · shelved */
+const life = (g) => {
+  if (g.life === 'shelved') return 'shelved';
+  if (g.life === 'building') return `building, ${g.status}`;
+  return `${g.status.startsWith('approved') ? 'approved' : 'planned'}, ${g.status.split(' · ')[1] || ''}`;
+};
+// the specimen's own words, with plainer labels for the site's pages
+const LINE = 'Pre-orders for one neighbourhood bakery: order the night before, collect at 7 am.';
+const KEYS = { Looks: 'Design', Works: 'System', 'For you': 'To decide' };
+const GL = PROOF.glance.map((g) => ({ ...g, k: KEYS[g.k] || g.k }));
+const GLANCE = GL.filter((g) => g.k !== 'Verdict').slice(0, 5);
+const TIERS = ['3 quick', '2 standard', '1 deep', 'unsure'];
+// the plan's spikes run first (its verdict: "go after 2 spikes"), then the build stages
+const SPIKES = { n: '', title: 'Spikes', len: '1 session', builds: ['pay now or at pickup', 'walk-in guess'], spike: true };
+const STAGES = [SPIKES, ...PROOF.stages].map((s) => ({ ...s, n_s: parseFloat(s.len) || 1 }));
+const SESSIONS = STAGES.reduce((n, s) => n + s.n_s, 0);
+const IMG = { loading: 'lazy', decoding: 'async', draggable: false };
 
-/* ── little drawn parts ──────────────────────────────────────────────────── */
-function Check({ on, seed = 1 }) {
+/* ── typed parts shared by the looks ─────────────────────────────────────── */
+function Field({ text = TYPED, className = '' }) {
   return (
-    <Sk w={22} h={22} className="ilx-check">
-      <path d={rect(3, 4, 15, 15, seed, 0.7)} className="ilx-pen ilx-pen--thin" />
-      {on && <path d="M5.5 11.5 L9.8 17 L20 2.5" className="ilx-pen ilx-pen--bold" data-c="red" />}
-    </Sk>
-  );
-}
-
-function Ring({ children, seed = 1, c = 'red' }) {
-  return (
-    <span className="ilx-ringwrap">
-      {children}
-      <svg viewBox="0 0 60 36" preserveAspectRatio="none" className="ilx-ring" aria-hidden="true">
-        <path d={ellipse(30, 18, 27, 14.5, seed)} className="ilx-pen" data-c={c} />
-      </svg>
-    </span>
-  );
-}
-
-function Tape({ c = 'yellow', r = -4, style }) {
-  return <span className="ilx-tape" data-c={c} style={{ '--r': `${r}deg`, ...style }} aria-hidden="true" />;
-}
-
-function Dot({ s }) {
-  return <span className="ilx-sticker" data-s={s} aria-hidden="true" />;
-}
-
-function Bulb() {
-  return (
-    <Sk w={34} h={40} className="ilx-bulb">
-      <path d={hachure(8, 6, 18, 18, 3.2, 4)} className="ilx-cp" data-c="yellow" />
-      <path d={ellipse(17, 15, 11, 11, 3)} className="ilx-pen" />
-      <path d="M12 25 L12 31 L22 31 L22 25 M13 34 h8" className="ilx-pen" />
-      <path d="M3 4 l3 3 M31 4 l-3 3 M17 0 v2" className="ilx-pen ilx-pen--thin" data-c="red" />
-    </Sk>
-  );
-}
-
-function Underline({ w = 120, c = 'red', seed = 1 }) {
-  return (
-    <svg viewBox={`0 0 ${w} 10`} preserveAspectRatio="none" className="ilx-under" aria-hidden="true">
-      <path d={swoosh(2, 5, w - 4, seed)} className="ilx-pen ilx-pen--bold" data-c={c} />
-    </svg>
-  );
-}
-
-/** A design option drawn as a quick phone sketch: the list or the tray. */
-function OptionSketch({ k, seed = 1, c = 'sky' }) {
-  return (
-    <Sk w={120} h={96} className="ilx-optsk">
-      <path d={rect(38, 6, 44, 84, seed, 0.8)} className="ilx-pen" />
-      <path d={line(54, 12, 66, 12, seed + 2)} className="ilx-pen ilx-pen--thin" />
-      {k === 'list'
-        ? [26, 40, 54, 68].map((y, i) => (
-            <g key={y}>
-              <path d={line(45, y, 68, y, seed + i * 3)} className="ilx-pen ilx-pen--thin" />
-              <path d={rect(71, y - 4, 6, 7, seed + i)} className="ilx-pen ilx-pen--thin" />
-              {i === 0 && <path d={hachure(44, y - 5, 26, 9, 3, seed)} className="ilx-cp" data-c={c} />}
-            </g>
-          ))
-        : [
-            [50, 30],
-            [70, 30],
-            [50, 50],
-            [70, 50],
-            [60, 70],
-          ].map(([x, y], i) => (
-            <g key={`${x}${y}`}>
-              <path d={hachure(x - 7, y - 5, 14, 10, 3, seed + i)} className="ilx-cp" data-c="amber" />
-              <path d={ellipse(x, y, 8, 6, seed + i * 5)} className="ilx-pen ilx-pen--thin" />
-            </g>
-          ))}
-    </Sk>
-  );
-}
-
-/* ═══ A · SKETCHBOOK ═══════════════════════════════════════════════════════ */
-function TabsA({ on = 0, small }) {
-  const tabs = [
-    ['Home', 'yellow'],
-    ['Inbox · 2', 'mint'],
-    ['Ideas', 'pink'],
-    ['How it works', 'sky'],
-  ];
-  return (
-    <nav className="ilx-a__tabs" data-small={small || undefined}>
-      {(small ? tabs.slice(0, 3) : tabs).map(([t, c], i) => (
-        <span key={t} data-c={c} data-on={i === on || undefined}>
-          {t}
-        </span>
-      ))}
-    </nav>
-  );
-}
-
-function HomeA() {
-  return (
-    <div className="ilx ilx-a ilx-paper">
-      <TabsA />
-      <header className="ilx-a__head">
-        <span className="ilx-a__logo">
-          <Bulb />
-          Ideas <em>Lab</em>
-        </span>
-        <span className="ilx-a__date">Mon 1 Dec · page 14</span>
-      </header>
-      <div className="ilx-a__spread">
-        <section className="ilx-a__page">
-          <span className="ilx-a__kick">new idea</span>
-          <h2>
-            What’s the <span className="ilx-hl" data-c="yellow">idea</span>?
-          </h2>
-          <div className="ilx-a__lines">
-            <span className="ilx-ballpoint">{TYPED}</span>
-            <i className="ilx-caret" />
-          </div>
-          <div className="ilx-a__row">
-            <span className="ilx-a__k">kind</span>
-            {['personal', 'business', 'not sure'].map((o, i) => (
-              <span key={o} className="ilx-a__chk">
-                <Check on={o === 'business'} seed={i + 3} />
-                {o}
-              </span>
-            ))}
-          </div>
-          <div className="ilx-a__row">
-            <span className="ilx-a__k">tier</span>
-            {['3', '2', '1', '?'].map((o) =>
-              o === '3' ? (
-                <Ring key={o} seed={5}>
-                  <span className="ilx-a__tier">{o}</span>
-                </Ring>
-              ) : (
-                <span key={o} className="ilx-a__tier">
-                  {o}
-                </span>
-              ),
-            )}
-            <span className="ilx-a__k ilx-a__k--gap">for</span>
-            <span className="ilx-a__for">
-              its own thing
-              <Underline w={110} c="ink" seed={4} />
-            </span>
-          </div>
-          <div className="ilx-a__go">
-            <span className="ilx-btn ilx-ink">
-              <I n="mic" /> dictate
-            </span>
-            <span className="ilx-btn ilx-ink">
-              <I n="cam" /> add a sketch
-            </span>
-            <span className="ilx-btn ilx-btn--go ilx-ink" data-c="yellow">
-              Save to inbox <I n="arrow" />
-            </span>
-          </div>
-        </section>
-        <section className="ilx-a__page ilx-a__page--r">
-          <Tape c="mint" r={-4} style={{ left: 30, top: -12 }} />
-          <h3>
-            Inbox <small>2 waiting for a terminal</small>
-          </h3>
-          <ol className="ilx-a__cards">
-            {C.INBOX.map((i, n) => (
-              <li key={i.id} className="ilx-a__card ilx-ink" style={{ '--r': `${[-0.9, 0.7, -0.4][n]}deg` }}>
-                <span className="ilx-ballpoint">{i.text}</span>
-                <span className="ilx-a__meta">
-                  <Dot s={i.state} /> {i.kt} · {i.at} · {STATE[i.state]}
-                </span>
-              </li>
-            ))}
-          </ol>
-          <div className="ilx-a__margin">
-            <Sk w={56} h={44}>
-              <path d={arrow(50, 6, 12, 34, 3, -0.3)} className="ilx-pen" data-c="red" />
-            </Sk>
-            <span className="ilx-hand">at a terminal, just say “plan my new ideas”</span>
-          </div>
-        </section>
-      </div>
-      <section className="ilx-a__plans">
-        <h3>
-          Recent plans <span className="ilx-hand">all ideas →</span>
-        </h3>
-        <ul>
-          {C.GALLERY.map((g, n) => (
-            <li key={g.slug} className="ilx-a__plan" style={{ '--r': `${[-1.2, 0.8, -0.5, 1.3][n]}deg` }}>
-              <Tape c={['yellow', 'pink', 'sky', 'mint'][n]} r={[-6, 5, -3, 7][n]} />
-              <Thumb hero={g.hero} seed={n + 2} />
-              <strong>{g.title}</strong>
-              <span>{g.line}</span>
-              <span className="ilx-a__meta">
-                <Dot s={g.life} /> {g.kt} · {g.status}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </section>
+    <div className={`ilx-field ${className}`}>
+      <span>{text}</span>
+      <i className="ilx-caret" />
     </div>
   );
 }
 
-function CaptureA() {
+function Choice({ k, opts, on, mark }) {
   return (
-    <div className="ilx ilx-ph ilx-ph--a ilx-paper">
-      <TabsA small />
-      <div className="ilx-ph__body">
-        <h4 className="ilx-a__phh">
-          What’s the <span className="ilx-hl" data-c="yellow">idea</span>?
-        </h4>
-        <div className="ilx-a__lines ilx-a__lines--ph">
-          <span className="ilx-ballpoint">{TYPED}</span>
-          <i className="ilx-caret" />
-        </div>
-        <span className="ilx-ph__hint">
-          <I n="mic" s={13} /> tap the keyboard mic to dictate
-        </span>
-        <div className="ilx-a__row ilx-a__row--ph">
-          <span className="ilx-a__k">kind</span>
-          {['personal', 'business', '?'].map((o, i) => (
-            <span key={o} className="ilx-a__chk">
-              <Check on={o === 'business'} seed={i + 7} />
-              {o}
-            </span>
-          ))}
-        </div>
-        <div className="ilx-a__row ilx-a__row--ph">
-          <span className="ilx-a__k">tier</span>
-          {['3', '2', '1', '?'].map((o) =>
-            o === '3' ? (
-              <Ring key={o} seed={9}>
-                <span className="ilx-a__tier">{o}</span>
-              </Ring>
-            ) : (
-              <span key={o} className="ilx-a__tier">
-                {o}
-              </span>
-            ),
-          )}
-        </div>
-        <div className="ilx-a__row ilx-a__row--ph">
-          <span className="ilx-a__k">for</span>
-          <span className="ilx-a__for">
-            its own thing
-            <Underline w={100} c="ink" seed={6} />
-          </span>
-        </div>
-        <span className="ilx-btn ilx-ink ilx-btn--wide">
-          <I n="cam" /> add a photo or sketch
-        </span>
-      </div>
-      <span className="ilx-btn ilx-btn--go ilx-btn--big ilx-ink" data-c="yellow">
-        Save to inbox <I n="arrow" />
+    <div className="ilx-choice">
+      <span className="ilx-choice__k">
+        {k}
+        {mark && <sup>{mark}</sup>}
       </span>
-    </div>
-  );
-}
-
-function InboxA() {
-  return (
-    <div className="ilx ilx-ph ilx-ph--a ilx-paper">
-      <TabsA small on={1} />
-      <div className="ilx-ph__body">
-        <span className="ilx-a__saved ilx-hand">
-          <Sk w={22} h={20}>
-            <path d="M2 11 L8 17 L20 2" className="ilx-pen ilx-pen--bold" data-c="green" />
-          </Sk>
-          saved · it waits for a terminal
-        </span>
-        <ol className="ilx-a__cards ilx-a__cards--ph">
-          {C.INBOX.map((i, n) => (
-            <li key={i.id} className="ilx-a__card ilx-ink" style={{ '--r': `${[0.8, -0.6, 0.4][n]}deg` }}>
-              <span className="ilx-ballpoint">{i.text}</span>
-              <span className="ilx-a__meta">
-                <Dot s={i.state} /> {i.kt} · {i.at}
-              </span>
-            </li>
-          ))}
-        </ol>
-      </div>
-      <div className="ilx-a__sticky">
-        <span>at a terminal:</span>
-        <b>plan my new ideas</b>
-      </div>
-    </div>
-  );
-}
-
-function PlanA() {
-  return (
-    <div className="ilx ilx-a ilx-paper ilx-a--plan">
-      <TabsA on={2} />
-      <div className="ilx-a__spread">
-        <section className="ilx-a__page">
-          <span className="ilx-a__kick">
-            Ideas / <span className="ilx-hl" data-c="mint">business · tier 2</span> · draft rev A
-          </span>
-          <h2 className="ilx-a__ptitle">Proof</h2>
-          <p className="ilx-a__pline">{PROOF.line}</p>
-          <div className="ilx-a__go">
-            <span className="ilx-btn ilx-ink">
-              <I n="doc" /> Export PDF
-            </span>
-            <span className="ilx-btn ilx-ink">
-              <I n="play" s={14} /> video overview prompt <I n="down" s={14} />
-            </span>
-          </div>
-          <h3 className="ilx-a__sub">At a glance</h3>
-          <ol className="ilx-a__glance">
-            {PROOF.glance.slice(0, 5).map((g, n) => (
-              <li key={g.k}>
-                <span className="ilx-a__gn">{n + 1}</span>
-                <b>{g.k}</b>
-                <span>{g.v}</span>
-                <em>p.{String(PROOF.chapters.findIndex((c) => c.id === g.to) + 1).padStart(2, '0')}</em>
-              </li>
-            ))}
-          </ol>
-        </section>
-        <section className="ilx-a__page ilx-a__page--r">
-          <h3 className="ilx-a__sub">Design options · pick one</h3>
-          <div className="ilx-a__opts">
-            {[
-              ['A', 'The shop list', 'list'],
-              ['B', 'Tomorrow’s tray', 'tray'],
-            ].map(([l, t, k], i) => (
-              <figure key={l} className="ilx-a__opt" style={{ '--r': `${i ? 1.4 : -1.1}deg` }}>
-                <Tape c={i ? 'pink' : 'sky'} r={i ? 5 : -5} />
-                <OptionSketch k={k} seed={i * 7 + 2} />
-                <figcaption>
-                  {i === 0 ? (
-                    <Ring seed={11}>
-                      <b>{l}</b>
-                    </Ring>
-                  ) : (
-                    <b>{l}</b>
-                  )}{' '}
-                  {t}
-                </figcaption>
-              </figure>
-            ))}
-          </div>
-          <span className="ilx-a__note ilx-hand">A’s list, but B’s warmth?</span>
-          <div className="ilx-a__margin">
-            <Sk w={56} h={44}>
-              <path d={arrow(8, 36, 46, 8, 5, 0.3)} className="ilx-pen" data-c="red" />
-            </Sk>
-            <span className="ilx-hand">your note goes to the revise pass</span>
-          </div>
-        </section>
-      </div>
-    </div>
-  );
-}
-
-/* ═══ B · DRAFTING SHEET ═══════════════════════════════════════════════════ */
-function Zones() {
-  return (
-    <>
-      <div className="ilx-b__zones ilx-b__zones--top" aria-hidden="true">
-        {[1, 2, 3, 4, 5, 6].map((n) => (
-          <span key={n}>{n}</span>
-        ))}
-      </div>
-      <div className="ilx-b__zones ilx-b__zones--left" aria-hidden="true">
-        {['A', 'B', 'C', 'D'].map((n) => (
-          <span key={n}>{n}</span>
-        ))}
-      </div>
-    </>
-  );
-}
-
-function Spec({ n, k, opts, on }) {
-  return (
-    <span className="ilx-b__spec">
-      <span className="ilx-b__ball">{n}</span>
-      <span className="ilx-b__k">{k}</span>
-      {opts.map((o) =>
-        o === on ? (
-          <Ring key={o} c="blue" seed={n + 4}>
-            <span className="ilx-b__o" data-on="">
-              {o}
-            </span>
-          </Ring>
-        ) : (
-          <span key={o} className="ilx-b__o">
+      <span className="ilx-choice__o">
+        {opts.map((o) => (
+          <span key={o} data-on={o === on || undefined}>
             {o}
           </span>
-        ),
-      )}
-    </span>
-  );
-}
-
-function TitleBlock({ rows }) {
-  return (
-    <div className="ilx-b__tb">
-      {rows.map(([k, v]) => (
-        <span key={k}>
-          <small>{k}</small>
-          {v}
-        </span>
-      ))}
-    </div>
-  );
-}
-
-function Dim({ label }) {
-  return (
-    <div className="ilx-b__dim">
-      <svg viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M2 7 H198 M2 1 V13 M198 1 V13 M2 7 l8 -3 M2 7 l8 3 M198 7 l-8 -3 M198 7 l-8 3" className="ilx-pen ilx-pen--thin" data-c="blue" />
-      </svg>
-      <span>{label}</span>
-    </div>
-  );
-}
-
-const COLS_B = [
-  { t: 'Waiting', s: 'waiting', items: WAITING.map((i) => ({ k: i.id, t: i.text, kt: i.kt, m: i.at, jot: true })) },
-  { t: 'Planned', s: 'planned', items: C.GALLERY.filter((g) => g.life === 'planned').map((g) => ({ k: g.slug, t: g.title, d: g.line, kt: g.kt, m: g.status, hero: g.hero })) },
-  { t: 'Building', s: 'building', items: C.GALLERY.filter((g) => g.life === 'building').map((g) => ({ k: g.slug, t: g.title, d: g.line, kt: g.kt, m: g.status, hero: g.hero })) },
-  { t: 'Shelved', s: 'shelved', items: C.GALLERY.filter((g) => g.life === 'shelved').map((g) => ({ k: g.slug, t: g.title, d: g.line, kt: g.kt, m: g.status })) },
-];
-
-function HomeB() {
-  const first = COLS_B.map((_, ci) => 4 + COLS_B.slice(0, ci).reduce((n, c) => n + c.items.length, 0));
-  return (
-    <div className="ilx ilx-b ilx-paper">
-      <Zones />
-      <div className="ilx-b__sheet">
-        <header className="ilx-b__head">
-          <span className="ilx-b__logo">
-            IDEAS LAB<small>DWG IL-001 · HOME · SHEET 1 OF 4</small>
-          </span>
-          <nav>
-            {['BOARD', 'INBOX 2', 'IDEAS', 'HOW'].map((t, i) => (
-              <span key={t} className="ilx-b__nav" data-on={i === 0 || undefined}>
-                {t}
-              </span>
-            ))}
-          </nav>
-        </header>
-        <section className="ilx-b__cap ilx-ink">
-          <span className="ilx-b__lab">NEW IDEA</span>
-          <div className="ilx-b__field">
-            <span className="ilx-b__write">{TYPED}</span>
-            <i className="ilx-caret" />
-          </div>
-          <div className="ilx-b__specs">
-            <Spec n={1} k="KIND" opts={['personal', 'business', '?']} on="business" />
-            <Spec n={2} k="TIER" opts={['3', '2', '1', '?']} on="3" />
-            <Spec n={3} k="FOR" opts={['own', 'a project']} on="own" />
-            <span className="ilx-b__tools">
-              <I n="mic" s={15} /> DICTATE <I n="cam" s={15} /> PHOTO
-            </span>
-            <span className="ilx-b__stamp">SAVE → INBOX</span>
-          </div>
-        </section>
-        <section className="ilx-b__board">
-          {COLS_B.map((col, ci) => (
-            <div className="ilx-b__col" key={col.t}>
-              <Dim label={`${col.t.toUpperCase()} · ${col.items.length}`} />
-              {col.items.map((it, ii) => {
-                const ball = first[ci] + ii;
-                return (
-                  <div className="ilx-b__card ilx-ink" data-s={col.s} key={it.k}>
-                    <span className="ilx-b__ball ilx-b__ball--card">{ball}</span>
-                    {it.hero && <Thumb hero={it.hero} seed={ball} />}
-                    {it.jot ? <span className="ilx-b__write">{it.t}</span> : <strong>{it.t}</strong>}
-                    {it.d && <span>{it.d}</span>}
-                    <span className="ilx-b__meta">
-                      {it.kt} · {it.m}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-          ))}
-          <span className="ilx-b__note ilx-hand">newest first ↓</span>
-        </section>
-        <TitleBlock
-          rows={[
-            ['PROJECT', 'IDEAS LAB'],
-            ['DRAWN', 'J.W.'],
-            ['DATE', '01.12.26'],
-            ['SCALE', '1 : 1'],
-            ['REV', 'D'],
-          ]}
-        />
-      </div>
-    </div>
-  );
-}
-
-function CaptureB() {
-  return (
-    <div className="ilx ilx-ph ilx-ph--b ilx-paper">
-      <div className="ilx-b__phead">
-        <I n="back" />
-        <b>NEW IDEA</b>
-        <small>DWG IL-002</small>
-      </div>
-      <div className="ilx-ph__body">
-        <div className="ilx-b__field ilx-b__field--ph ilx-ink">
-          <span className="ilx-b__write">{TYPED}</span>
-          <i className="ilx-caret" />
-        </div>
-        <span className="ilx-ph__hint">
-          <I n="mic" s={13} /> keyboard mic to dictate
-        </span>
-        <Spec n={1} k="KIND" opts={['pers.', 'biz', '?']} on="biz" />
-        <Spec n={2} k="TIER" opts={['3', '2', '1', '?']} on="3" />
-        <Spec n={3} k="FOR" opts={['own', 'project']} on="own" />
-        <span className="ilx-b__photo ilx-ink">
-          <I n="cam" s={15} /> ADD PHOTO / SKETCH
-        </span>
-      </div>
-      <span className="ilx-b__stamp ilx-b__stamp--big">SAVE → INBOX</span>
-      <TitleBlock
-        rows={[
-          ['SHEET', '1 / 1'],
-          ['REV', 'D'],
-        ]}
-      />
-    </div>
-  );
-}
-
-function InboxB() {
-  return (
-    <div className="ilx ilx-ph ilx-ph--b ilx-paper">
-      <div className="ilx-b__phead">
-        <I n="back" />
-        <b>INBOX</b>
-        <small>PARTS LIST</small>
-      </div>
-      <div className="ilx-ph__body">
-        <span className="ilx-b__ok ilx-hand">✓ saved · waits for a terminal</span>
-        <div className="ilx-b__parts">
-          <span className="ilx-b__ph">ITEM</span>
-          <span className="ilx-b__ph">IDEA</span>
-          {C.INBOX.map((i, n) => (
-            <div className="ilx-b__prow" key={i.id}>
-              <span className="ilx-b__ball">{n + 1}</span>
-              <span>
-                <span className="ilx-b__write">{i.text}</span>
-                <span className="ilx-b__meta">
-                  <Dot s={i.state} /> {i.kt} · {i.at}
-                </span>
-              </span>
-            </div>
-          ))}
-        </div>
-      </div>
-      <div className="ilx-b__term">
-        <small>AT A TERMINAL</small>
-        <b>plan my new ideas</b>
-      </div>
-    </div>
-  );
-}
-
-function PlanB() {
-  return (
-    <div className="ilx ilx-b ilx-b--plan ilx-paper">
-      <Zones />
-      <div className="ilx-b__sheet">
-        <header className="ilx-b__head">
-          <span className="ilx-b__logo ilx-b__logo--plan">
-            PROOF<small>BUSINESS · TIER 2 · APP · DRAFT REV A</small>
-          </span>
-          <span className="ilx-b__exp">
-            <span className="ilx-b__stamp">
-              <I n="doc" s={14} /> EXPORT PDF
-            </span>
-            <span className="ilx-b__nav">
-              <I n="play" s={12} /> VIDEO PROMPT <I n="down" s={12} />
-            </span>
-          </span>
-        </header>
-        <p className="ilx-b__pline">{PROOF.line}</p>
-        <div className="ilx-b__pbody">
-          <section>
-            <span className="ilx-b__lab">PARTS LIST · AT A GLANCE</span>
-            <div className="ilx-b__glance">
-              {PROOF.glance.slice(0, 5).map((g, n) => (
-                <div key={g.k}>
-                  <span className="ilx-b__ball">{n + 1}</span>
-                  <b>{g.k.toUpperCase()}</b>
-                  <span>{g.v}</span>
-                  <em>SH.{String(PROOF.chapters.findIndex((c) => c.id === g.to) + 1).padStart(2, '0')}</em>
-                </div>
-              ))}
-            </div>
-          </section>
-          <section>
-            <span className="ilx-b__lab">DESIGN OPTIONS · PICK ONE</span>
-            <div className="ilx-b__details">
-              {[
-                ['A', 'THE SHOP LIST', 'list'],
-                ['B', 'TOMORROW’S TRAY', 'tray'],
-              ].map(([l, t, k], i) => (
-                <figure key={l} className="ilx-b__detail ilx-ink" data-on={i === 0 || undefined}>
-                  <OptionSketch k={k} seed={i * 5 + 3} c="sky" />
-                  <figcaption>
-                    <span className="ilx-b__dball">{l}</span> DETAIL {l} · {t}
-                  </figcaption>
-                </figure>
-              ))}
-            </div>
-            <span className="ilx-b__note ilx-b__note--plan ilx-hand">A’s list, B’s warmth →  your note</span>
-          </section>
-        </div>
-        <TitleBlock
-          rows={[
-            ['PROJECT', 'PROOF'],
-            ['DRAWN', 'EDITOR'],
-            ['CHECKED', 'SCEPTIC'],
-            ['REV', 'A'],
-          ]}
-        />
-      </div>
-    </div>
-  );
-}
-
-/* ═══ C · PAPER CONSOLE ════════════════════════════════════════════════════ */
-function Strip({ n, t, kt, lvl, c, s }) {
-  const segs = 10;
-  const lit = Math.round((lvl / 3) * segs);
-  const capY = 128 - lvl * 34;
-  return (
-    <div className="ilx-c__strip" data-s={s}>
-      <span className="ilx-c__chn">CH {String(n).padStart(2, '0')}</span>
-      <Sk w={60} h={150}>
-        {Array.from({ length: segs }, (_, i) => {
-          const y = 132 - i * 12.4;
-          return (
-            <g key={i}>
-              {i < lit && <path d={hachure(7, y, 12, 9, 2.4, n * 13 + i)} className="ilx-cp" data-c={i > 7 ? 'red' : c} />}
-              <path d={rect(7, y, 12, 9, n * 7 + i, 0.4)} className="ilx-pen ilx-pen--hair" />
-            </g>
-          );
-        })}
-        <path d={line(40, 10, 40, 142, n + 3, 0.5)} className="ilx-pen" />
-        {[16, 40, 64, 88, 112, 136].map((y) => (
-          <path key={y} d={`M32 ${y} h4 M44 ${y} h4`} className="ilx-pen ilx-pen--hair" />
         ))}
-        <path d={hachure(30, capY - 7, 20, 14, 2.6, n + 21)} className="ilx-cp" data-c="ink" />
-        <path d={rect(30, capY - 7, 20, 14, n + 5, 0.6)} className="ilx-pen" />
-        <path d={line(31, capY, 49, capY, n + 9, 0.3)} className="ilx-pen" data-c="paper" />
-      </Sk>
-      <span className="ilx-c__cht">{t}</span>
-      <span className="ilx-c__chk">{kt}</span>
-    </div>
-  );
-}
-
-function Track({ w = 460, h = 76, stages = PROOF.stages }) {
-  const segW = (w - 20) / stages.length;
-  const tones = ['orange', 'teal', 'pink'];
-  const bars = [];
-  for (let i = 0; i < 88; i += 1) {
-    const x = 10 + (i * (w - 20)) / 88;
-    const amp = 6 + Math.abs(Math.sin(i * 0.7) * 16 + Math.sin(i * 0.23) * 10);
-    bars.push({ x, amp, seg: Math.min(stages.length - 1, Math.floor((x - 10) / segW)) });
-  }
-  return (
-    <div className="ilx-c__track">
-      <Sk w={w} h={h}>
-        <path d={line(6, h / 2, w - 6, h / 2, 3, 0.4)} className="ilx-pen ilx-pen--hair" />
-        {bars.map((b, i) => (
-          <rect key={i} x={(b.x - 1.4).toFixed(1)} y={(h / 2 - b.amp).toFixed(1)} width="2.8" height={(b.amp * 2).toFixed(1)} rx="1.2" className="ilx-bar" data-c={tones[b.seg % 3]} />
-        ))}
-        {stages.map((s, i) => i > 0 && <path key={s.n} d={line(10 + i * segW, 4, 10 + i * segW, h - 4, i + 40, 0.4)} className="ilx-pen ilx-pen--thin" />)}
-        <path d={line(10 + segW * 0.62, 2, 10 + segW * 0.62, h - 2, 77, 0.3)} className="ilx-pen ilx-pen--bold" data-c="red" />
-        <path d={`M${10 + segW * 0.62 - 6} 2 L${10 + segW * 0.62 + 6} 2 L${10 + segW * 0.62} 10 Z`} className="ilx-pen" data-c="red" />
-      </Sk>
-      <div className="ilx-c__marks">
-        {stages.map((s, i) => (
-          <span key={s.n} data-c={tones[i % 3]}>
-            {s.n} · {s.title}
-          </span>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-const CH_C = [
-  ...WAITING.map((i) => ({ k: i.id, t: i.text.split(' ').slice(0, 2).join(' '), kt: i.kt, lvl: 1, c: 'amber', s: 'waiting' })),
-  ...C.GALLERY.slice(0, 3).map((g) => ({ k: g.slug, t: g.title, kt: g.kt, lvl: g.life === 'building' ? 3 : 2, c: g.life === 'building' ? 'green' : 'teal', s: g.life })),
-];
-
-function TopC({ on = 0 }) {
-  return (
-    <header className="ilx-c__top">
-      <span className="ilx-c__logo ilx-ink">
-        IDEAS<b>·</b>LAB
       </span>
-      <div className="ilx-c__lcds">
-        {[
-          ['WAITING', '02', 'amber'],
-          ['PLANNED', '02', 'teal'],
-          ['BUILDING', '01', 'green'],
-        ].map(([k, v, c]) => (
-          <span key={k} className="ilx-c__lcd ilx-ink" data-c={c}>
-            <small>{k}</small>
-            <b>{v}</b>
+    </div>
+  );
+}
+
+/* ── diagrams (the drafting line) ────────────────────────────────────────── */
+/** Look A, figure 1: one night's orders, phone to counter. */
+function OrdersFig() {
+  const boxes = [
+    ['Order', 'phone, tonight'],
+    ['Orders table', 'on the Worker'],
+    ['Bake sheet', 'tablet, 4 am'],
+    ['Collect', 'counter, 7 am'],
+  ];
+  const X = (i) => 12 + i * 152;
+  return (
+    <Sk w={620} h={186} className="ilx-fig" label="How Proof works: order on a phone tonight, the Worker keeps the orders, the bake sheet at 4 am, collect at 7 am">
+      {boxes.map(([t, s], i) => (
+        <g key={t}>
+          <DBox x={X(i)} y={56} w={128} h={58} seed={i * 17 + 3} />
+          <text x={X(i) + 12} y={80} className="ilx-dw-t ilx-dw-t--b">
+            {t}
+          </text>
+          <text x={X(i) + 12} y={99} className="ilx-dw-t ilx-dw-t--grey ilx-dw-t--sm">
+            {s}
+          </text>
+          <Leader x1={X(i) + 64} y1={24} x2={X(i) + 64} y2={53} seed={i + 30} />
+          <Balloon x={X(i) + 64} y={16} n={i + 1} seed={i} />
+          {i < 3 && <Arr x1={X(i) + 133} y1={85} x2={X(i + 1) - 5} y2={85} seed={i + 9} />}
+        </g>
+      ))}
+      <Dim x1={X(0)} x2={X(3) + 128} y={156} label="8 pm to 7 am · 11 hours" seed={5} />
+    </Sk>
+  );
+}
+
+/** Look B, margin: where a new idea goes. */
+function InboxFig() {
+  const boxes = [
+    ['Phone', 'new idea'],
+    ['Inbox', 'waiting'],
+    ['Terminal', 'planned'],
+  ];
+  return (
+    <Sk w={300} h={124} className="ilx-fig" label="A new idea goes from your phone to the inbox, then a terminal plans it">
+      {boxes.map(([t, s], i) => (
+        <g key={t}>
+          <DBox x={10 + i * 100} y={44} w={78} h={50} seed={i * 11 + 2} over={7} />
+          <text x={18 + i * 100} y={66} className="ilx-dw-t ilx-dw-t--b ilx-dw-t--sm">
+            {t}
+          </text>
+          <text x={18 + i * 100} y={83} className="ilx-dw-t ilx-dw-t--grey ilx-dw-t--sm">
+            {s}
+          </text>
+          <Leader x1={49 + i * 100} y1={24} x2={49 + i * 100} y2={41} seed={i + 40} />
+          <Balloon x={49 + i * 100} y={15} n={i + 1} r={8} seed={i + 3} />
+          {i < 2 && <Arr x1={91 + i * 100} y1={69} x2={107 + i * 100} y2={69} seed={i + 4} />}
+        </g>
+      ))}
+    </Sk>
+  );
+}
+
+/** Look B, margin: the stages, each box as tall as its sessions. */
+function StagesFig() {
+  const unit = 42;
+  const tops = STAGES.map((_, i) => 14 + STAGES.slice(0, i).reduce((n, s) => n + s.n_s * unit + 16, 0));
+  const end = tops[tops.length - 1] + STAGES[STAGES.length - 1].n_s * unit;
+  return (
+    <Sk w={300} h={end + 16} className="ilx-fig" label="Proof's spikes, then its three build stages, each box as tall as its sessions: five sessions in all">
+      {STAGES.map((s, i) => (
+        <g key={s.n}>
+          <DBox x={40} y={tops[i]} w={170} h={s.n_s * unit} seed={i * 13 + 5} over={7} hatch={s.spike} />
+          <text x={50} y={tops[i] + 18} className="ilx-dw-t ilx-dw-t--b ilx-dw-t--sm">
+            {s.title}
+          </text>
+          <text x={50} y={tops[i] + 33} className="ilx-dw-t ilx-dw-t--grey ilx-dw-t--sm">
+            {s.len}
+          </text>
+          {!s.spike && <Balloon x={16} y={tops[i] + 15} n={s.n} r={8} seed={i + 6} />}
+        </g>
+      ))}
+      <DimV x={240} y1={tops[0]} y2={end} label={`${SESSIONS} sessions`} seed={7} />
+    </Sk>
+  );
+}
+
+/* ── instruments (look C) ────────────────────────────────────────────────── */
+const LEVELS = ['waiting', 'planned', 'approved', 'building'];
+const FADERS = [
+  { t: SHORT.i1, s: kt(C.INBOX[0].kt), lvl: 0 },
+  { t: SHORT.i2, s: kt(C.INBOX[1].kt), lvl: 0 },
+  { t: 'Proof', s: kt(C.GALLERY[0].kt), lvl: 1 },
+  { t: 'Tide Tables', s: kt(C.GALLERY[1].kt), lvl: 2 },
+  { t: 'Kiln Log', s: kt(C.GALLERY[2].kt), lvl: 3 },
+];
+function Faders() {
+  const y = (l) => 236 - l * 64;
+  const X = (i) => 150 + i * 106;
+  return (
+    <Sk w={640} h={318} className="ilx-faders" label="A fader for each idea, set to where it is up to: waiting, planned, approved or building">
+      {LEVELS.map((l, k) => (
+        <text key={l} x={86} y={y(k) + 4} textAnchor="end" className="ilx-dw-t ilx-dw-t--grey ilx-dw-t--sm">
+          {l}
+        </text>
+      ))}
+      {FADERS.map((f, i) => (
+        <g key={f.t}>
+          <path d={line(X(i), 22, X(i), 252, i * 7 + 1, 0.2)} className="ilx-dw-slot" />
+          <path d={line(X(i), 24, X(i), 250, i * 7 + 2, 0.2)} className="ilx-dw-ink ilx-dw-ink--thin" />
+          {LEVELS.map((l, k) => (
+            <path key={l} d={`${line(X(i) - 16, y(k), X(i) - 8, y(k), i * 3 + k, 0.2)} ${line(X(i) + 8, y(k), X(i) + 16, y(k), i * 5 + k, 0.2)}`} className="ilx-dw-ink ilx-dw-ink--hair" />
+          ))}
+          <path d={hachure(X(i) - 17, y(f.lvl) - 10, 34, 20, 3.4, i + 20)} className="ilx-dw-hatch" />
+          <path d={rect(X(i) - 17, y(f.lvl) - 10, 34, 20, i + 31, 0.5)} className="ilx-dw-ink" />
+          <path d={line(X(i) - 13, y(f.lvl), X(i) + 13, y(f.lvl), i + 41, 0.2)} className="ilx-dw-ink ilx-dw-ink--thin" />
+          <text x={X(i)} y={280} textAnchor="middle" className="ilx-dw-t ilx-dw-t--b ilx-dw-t--sm">
+            {f.t}
+          </text>
+          <text x={X(i)} y={298} textAnchor="middle" className="ilx-dw-t ilx-dw-t--grey ilx-dw-t--sm">
+            {f.s.split(' ·')[0]}
+          </text>
+        </g>
+      ))}
+    </Sk>
+  );
+}
+
+const VERDICTS = ['No', 'Park', 'Go after spikes', 'Go'];
+function Meter() {
+  const cx = 150;
+  const cy = 132;
+  const a = (k) => 200 + (140 * k) / (VERDICTS.length - 1);
+  const rad = (d) => (d * Math.PI) / 180;
+  const on = 2;
+  return (
+    <Sk w={300} h={150} className="ilx-meter" label="Verdict meter: the needle points to go after spikes">
+      <path d={arc(cx, cy, 104, 196, 344, 3)} className="ilx-dw-ink" />
+      <path d={arc(cx, cy, 92, 198, 342, 5)} className="ilx-dw-ink ilx-dw-ink--hair" />
+      {VERDICTS.map((v, k) => (
+        <g key={v}>
+          <path d={line(cx + Math.cos(rad(a(k))) * 92, cy + Math.sin(rad(a(k))) * 92, cx + Math.cos(rad(a(k))) * 104, cy + Math.sin(rad(a(k))) * 104, k + 3, 0.2)} className="ilx-dw-ink" />
+          <text x={cx + Math.cos(rad(a(k))) * 114} y={cy + Math.sin(rad(a(k))) * 112 + 2} textAnchor={k < 2 ? 'end' : 'start'} className="ilx-dw-t ilx-dw-t--sm" data-on={k === on || undefined}>
+            {v}
+          </text>
+        </g>
+      ))}
+      <path d={line(cx, cy, cx + Math.cos(rad(a(on))) * 86, cy + Math.sin(rad(a(on))) * 86, 9, 0.2)} className="ilx-dw-red" />
+      <path d={ellipse(cx, cy, 6, 6, 11, 0.4)} className="ilx-dw-ink" />
+    </Sk>
+  );
+}
+
+/** The plan's stages as a waveform, as wide as their sessions; a red playhead at "now". */
+function Wave() {
+  const W = 936;
+  const H = 72;
+  const total = STAGES.reduce((n, s) => n + s.n_s, 0);
+  const starts = STAGES.map((_, i) => (STAGES.slice(0, i).reduce((n, s) => n + s.n_s, 0) / total) * W);
+  const bars = Array.from({ length: Math.floor(W / 6) }, (_, i) => {
+    const x = 3 + i * 6;
+    const seg = starts.filter((s) => s <= x).length - 1;
+    const t = (x - starts[seg]) / ((STAGES[seg].n_s / total) * W);
+    const peaks = STAGES[seg].builds.length;
+    const env = Math.abs(Math.sin(Math.PI * Math.min(1, Math.max(0, t)) * peaks)) ** 2.2;
+    const amp = 1.5 + env * (27 + Math.sin(i * 1.7) * 2);
+    return line(x, H / 2 - amp, x, H / 2 + amp, i + 3, 0.35);
+  });
+  return (
+    <div className="ilx-wave">
+      <Sk w={W} h={H + 8} label="The three stages as a waveform, each as wide as its sessions">
+        <path d={line(0, H / 2, W, H / 2, 3, 0.2)} className="ilx-dw-ink ilx-dw-ink--hair" />
+        <path d={bars.join(' ')} className="ilx-dw-ink ilx-dw-ink--wave" />
+        {starts.slice(1).map((x, i) => (
+          <path key={x} d={line(x, 0, x, H + 6, i + 50, 0.25)} className="ilx-dw-ink ilx-dw-ink--thin" />
+        ))}
+        <path d={line(2, 0, 2, H + 6, 77, 0.2)} className="ilx-dw-ink ilx-dw-ink--bold" />
+        <text x={9} y={10} className="ilx-dw-t ilx-dw-t--sm ilx-dw-t--grey">
+          now
+        </text>
+      </Sk>
+      <div className="ilx-wave__marks">
+        {STAGES.map((s, i) => (
+          <span key={s.n} style={{ left: `${(starts[i] / W) * 100}%`, width: `${(s.n_s / total) * 100}%` }}>
+            <b>{s.spike ? s.title : `${s.n} ${s.title}`}</b>
+            {s.len}
           </span>
         ))}
       </div>
-      <nav className="ilx-c__nav">
-        {['DECKS', 'INBOX', 'IDEAS', 'HOW'].map((t, i) => (
+      <p className="ilx-wave__key">Width shows sessions. Each peak is one task in that stage.</p>
+    </div>
+  );
+}
+
+/* ═══ A · TYPESCRIPT ═══════════════════════════════════════════════════════ */
+function TopA({ on }) {
+  return (
+    <header className="ilx-top">
+      <span className="ilx-top__name">Ideas Lab</span>
+      <nav>
+        {['New idea', 'Inbox (2)', 'Ideas'].map((t, i) => (
           <span key={t} data-on={i === on || undefined}>
             {t}
           </span>
@@ -785,74 +309,474 @@ function TopC({ on = 0 }) {
   );
 }
 
-function HomeC() {
+function PlanTop() {
   return (
-    <div className="ilx ilx-c ilx-paper">
-      <TopC />
-      <div className="ilx-c__desk">
-        <section className="ilx-c__deck ilx-ink">
-          <span className="ilx-c__lab">
-            <i data-c="orange" /> DECK A · CAPTURE
-          </span>
-          <div className="ilx-c__screen">
-            <span>{TYPED}</span>
-            <i className="ilx-caret" />
-          </div>
-          <div className="ilx-c__knobs">
-            <Knob label="KIND" opts={['pers', 'biz', '?']} on="biz" seed={3} c="orange" />
-            <Knob label="TIER" opts={['3', '2', '1', '?']} on="3" seed={8} c="teal" />
-            <Knob label="FOR" opts={['own', 'proj']} on="own" seed={12} c="pink" />
-          </div>
-          <div className="ilx-c__pads">
-            <span className="ilx-c__pad ilx-ink">
-              <I n="mic" /> MIC
-            </span>
-            <span className="ilx-c__pad ilx-ink">
-              <I n="cam" /> PHOTO
-            </span>
-            <span className="ilx-c__pad ilx-c__pad--go ilx-ink" data-c="orange">
-              SAVE ↵
-            </span>
+    <header className="ilx-top">
+      <span className="ilx-top__crumb">
+        Ideas Lab / Ideas / <b>Proof</b>
+      </span>
+      <nav>
+        <span className="ilx-link">Export PDF</span>
+        <span className="ilx-link">Video prompt</span>
+      </nav>
+    </header>
+  );
+}
+
+function HomeA() {
+  return (
+    <div className="ilx ilx-a ilx-paper">
+      <TopA on={0} />
+      <div className="ilx-a__col">
+        <section>
+          <h2 className="ilx-lab">New idea</h2>
+          <Field className="ilx-a__field" />
+          <Choice k="Kind" opts={['personal', 'business', 'unsure']} on="business" />
+          <Choice k="Tier" opts={TIERS} on="3 quick" />
+          <Choice k="For" opts={['its own thing', 'a project']} on="its own thing" />
+          <div className="ilx-a__acts">
+            <span className="ilx-btn ilx-btn--solid">Save to inbox</span>
+            <span className="ilx-link">Add photo</span>
           </div>
         </section>
-        <section className="ilx-c__mixer ilx-ink">
-          <span className="ilx-c__lab">
-            <i data-c="teal" /> MIXER · YOUR IDEAS
-          </span>
-          <div className="ilx-c__strips">
-            {CH_C.map((c, i) => (
-              <Strip key={c.k} n={i + 1} {...c} />
-            ))}
-          </div>
-          <span className="ilx-c__hint ilx-hand">faders = how far along</span>
-        </section>
-        <section className="ilx-c__deck ilx-ink">
-          <span className="ilx-c__lab">
-            <i data-c="pink" /> DECK B · NOW PLANNING
-          </span>
-          <div className="ilx-c__title">
-            <strong>Proof</strong>
-            <span>business · tier 2 · draft rev A</span>
-          </div>
-          <Track w={420} />
-          <ol className="ilx-c__glance">
-            {PROOF.glance.slice(0, 2).map((g, n) => (
-              <li key={g.k}>
-                <b>{g.k.toUpperCase()}</b>
-                <span>{g.v}</span>
-                <em>{String(n + 1).padStart(2, '0')}</em>
+        <section>
+          <h2 className="ilx-lab">
+            Inbox <span>2 waiting to be planned</span>
+          </h2>
+          <ol className="ilx-a__list">
+            {WAITING.map((i, n) => (
+              <li key={i.id}>
+                <span>{n + 1}.</span>
+                <span>
+                  {i.text}
+                  <small>{meta(kt(i.kt), i.at)}</small>
+                </span>
               </li>
             ))}
           </ol>
-          <div className="ilx-c__pads">
-            <span className="ilx-c__pad ilx-ink">
-              <I n="doc" /> PDF
-            </span>
-            <span className="ilx-c__pad ilx-ink" data-c="teal">
-              <I n="play" s={14} /> VIDEO
-            </span>
-            <span className="ilx-c__pad ilx-ink">OPEN ↗</span>
+        </section>
+        <section>
+          <h2 className="ilx-lab">Ideas</h2>
+          <ul className="ilx-a__plans">
+            {C.GALLERY.map((g) => (
+              <li key={g.slug}>
+                <b>{g.title}</b>
+                <span>{g.line}</span>
+                <small>{life(g)}</small>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+    </div>
+  );
+}
+
+function CaptureA() {
+  return (
+    <div className="ilx ilx-ph ilx-ph--a">
+      <header className="ilx-ph__top">
+        <b>Ideas Lab</b>
+        <span>Inbox (2)</span>
+      </header>
+      <div className="ilx-ph__body">
+        <h4 className="ilx-lab">New idea</h4>
+        <Field className="ilx-ph__field" />
+        <Choice k="Kind" opts={['personal', 'business', 'unsure']} on="business" />
+        <Choice k="Tier" opts={TIERS} on="3 quick" />
+        <Choice k="For" opts={['its own thing', 'a project']} on="its own thing" />
+        <span className="ilx-link">Add photo</span>
+      </div>
+      <span className="ilx-btn ilx-btn--solid ilx-btn--ph">Save to inbox</span>
+    </div>
+  );
+}
+
+function InboxA() {
+  return (
+    <div className="ilx ilx-ph ilx-ph--a">
+      <header className="ilx-ph__top">
+        <b>Ideas Lab</b>
+        <span>New idea</span>
+      </header>
+      <div className="ilx-ph__body">
+        <h4 className="ilx-ph__title">Inbox</h4>
+        <p className="ilx-ph__meta">Saved. Waiting to be planned.</p>
+        <ol className="ilx-a__list ilx-a__list--ph">
+          {C.INBOX.map((i, n) => (
+            <li key={i.id}>
+              <span>{n + 1}.</span>
+              <span>
+                {i.text}
+                <small>{meta(kt(i.kt), i.state)}</small>
+              </span>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <p className="ilx-ph__foot">
+        <span className="ilx-lab">At a terminal, type</span>
+        <b>plan my new ideas</b>
+      </p>
+    </div>
+  );
+}
+
+function PlanA() {
+  return (
+    <div className="ilx ilx-a ilx-a--plan ilx-paper">
+      <PlanTop />
+      <div className="ilx-a__col">
+        <p className="ilx-lab">
+          Business · tier 2 · rev A, draft <span className="ilx-open">2 decisions open</span>
+        </p>
+        <h1 className="ilx-title">Proof</h1>
+        <p className="ilx-lead">{LINE}</p>
+        <p className="ilx-verdict">
+          <span className="ilx-lab">Verdict</span> Go after 2 spikes · about 5 sessions · $2 a month to run
+        </p>
+      </div>
+      <figure className="ilx-plate ilx-a__plate">
+        <span className="ilx-print">
+          <img src={heroPhone} alt="Render: the Proof order list on a phone, on a bakery counter" {...IMG} />
+        </span>
+        <figcaption>Plate 1. Saturday’s order list on a phone at the bakery counter (3D render).</figcaption>
+      </figure>
+      <div className="ilx-a__col">
+        <section>
+          <h2 className="ilx-lab">At a glance</h2>
+          <ol className="ilx-a__glance">
+            {GLANCE.map((g) => (
+              <li key={g.k}>
+                <b>{g.k}</b>
+                <span>{g.v}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+        <section>
+          <h2 className="ilx-lab">System</h2>
+          <OrdersFig />
+          <p className="ilx-figcap">Fig. 1. One night’s orders, from phone to counter.</p>
+        </section>
+        <section>
+          <h2 className="ilx-lab">
+            Design options <span>decision 1 of 2: the look</span>
+          </h2>
+          <div className="ilx-a__opts">
+            <figure className="ilx-plate">
+              <span className="ilx-print ilx-print--sm">
+                <img src={shotList} alt="Option A, the shop list: tomorrow’s loaves as a list" {...IMG} />
+              </span>
+              <figcaption>
+                Plate 2. Option A: the shop list (recommended).
+                <span className="ilx-pickrow">
+                  <span className="ilx-link">Pick</span>
+                </span>
+              </figcaption>
+            </figure>
+            <figure className="ilx-plate">
+              <span className="ilx-print ilx-print--sm">
+                <img src={shotTray} alt="Option B, tomorrow’s tray: the morning’s bake as a tray" {...IMG} />
+              </span>
+              <figcaption>
+                Plate 3. Option B: tomorrow’s tray.
+                <span className="ilx-pickrow">
+                  <span className="ilx-link">Pick</span>
+                </span>
+              </figcaption>
+            </figure>
           </div>
+          <div className="ilx-note">
+            <span className="ilx-lab">Note</span>
+            <span>
+              <i className="ilx-caret" />
+              <span className="ilx-hint">e.g. A’s list, with B’s warmth</span>
+            </span>
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}
+
+/* ═══ B · WIDE MARGIN ══════════════════════════════════════════════════════ */
+function TopB({ on, crumb }) {
+  return (
+    <div className="ilx-b__row ilx-b__top">
+      {crumb ? (
+        <span className="ilx-top__crumb">
+          Ideas Lab / Ideas / <b>Proof</b>
+        </span>
+      ) : (
+        <span className="ilx-top__name">Ideas Lab</span>
+      )}
+      <nav className="ilx-b__nav">
+        {crumb
+          ? ['Export PDF', 'Video prompt'].map((t) => (
+              <span key={t} className="ilx-link">
+                {t}
+              </span>
+            ))
+          : ['New idea', 'Inbox (2)', 'Ideas'].map((t, i) => (
+              <span key={t} data-on={i === on || undefined}>
+                {t}
+              </span>
+            ))}
+      </nav>
+    </div>
+  );
+}
+
+function HomeB() {
+  return (
+    <div className="ilx ilx-b ilx-paper">
+      <TopB on={0} />
+      <div className="ilx-b__row">
+        <section className="ilx-b__main">
+          <h2 className="ilx-lab">New idea</h2>
+          <Field className="ilx-b__field" />
+          <Choice k="Kind" mark="1" opts={['personal', 'business', 'unsure']} on="business" />
+          <Choice k="Tier" mark="1" opts={TIERS} on="3 quick" />
+          <Choice k="For" opts={['its own thing', 'a project']} on="its own thing" />
+          <div className="ilx-b__acts">
+            <span className="ilx-btn ilx-btn--line">Save to inbox</span>
+            <span className="ilx-link">Add photo</span>
+          </div>
+        </section>
+        <aside className="ilx-b__side">
+          <p className="ilx-side">
+            <sup>1</sup> Kind and tier can stay on unsure; planning asks for them later.
+          </p>
+          <InboxFig />
+          <p className="ilx-side">
+            <b>Fig. 1</b> Where a new idea goes.
+          </p>
+        </aside>
+      </div>
+      <div className="ilx-b__row">
+        <section className="ilx-b__main">
+          <h2 className="ilx-lab">
+            Inbox <span>2 waiting to be planned</span>
+          </h2>
+          <ul className="ilx-b__ideas ilx-b__ideas--inbox">
+            {WAITING.map((i) => (
+              <li key={i.id}>
+                <span>{i.text}</span>
+                <small>{meta(kt(i.kt), i.at)}</small>
+              </li>
+            ))}
+          </ul>
+        </section>
+        <aside className="ilx-b__side">
+          <p className="ilx-side">
+            At a terminal, type <span className="ilx-cmd">plan my new ideas</span>. Ideas are planned one at a time, newest first.
+          </p>
+        </aside>
+      </div>
+      <div className="ilx-b__row">
+        <section className="ilx-b__main">
+          <h2 className="ilx-lab">Ideas</h2>
+          <ul className="ilx-b__ideas">
+            {C.GALLERY.map((g) => (
+              <li key={g.slug}>
+                <b>{g.title}</b>
+                <span>{g.line}</span>
+                <small>{life(g)}</small>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+    </div>
+  );
+}
+
+function CaptureB() {
+  return (
+    <div className="ilx ilx-ph ilx-ph--b">
+      <header className="ilx-ph__top">
+        <b>Ideas Lab</b>
+        <span>Inbox (2)</span>
+      </header>
+      <div className="ilx-ph__body">
+        <h4 className="ilx-lab">New idea</h4>
+        <Field className="ilx-ph__field" />
+        <Choice k="Kind" mark="1" opts={['personal', 'business', 'unsure']} on="business" />
+        <Choice k="Tier" mark="1" opts={TIERS} on="3 quick" />
+        <Choice k="For" opts={['its own thing', 'a project']} on="its own thing" />
+        <span className="ilx-link">Add photo</span>
+        <span className="ilx-btn ilx-btn--line ilx-btn--ph-in">Save to inbox</span>
+      </div>
+      <p className="ilx-ph__notes">
+        <sup>1</sup> Can stay on unsure.
+      </p>
+    </div>
+  );
+}
+
+function InboxB() {
+  return (
+    <div className="ilx ilx-ph ilx-ph--b">
+      <header className="ilx-ph__top">
+        <b>Ideas Lab</b>
+        <span>New idea</span>
+      </header>
+      <div className="ilx-ph__body">
+        <h4 className="ilx-ph__title">Inbox</h4>
+        <ul className="ilx-b__inbox">
+          {C.INBOX.map((i) => (
+            <li key={i.id}>
+              {i.text}
+              <small>{meta(kt(i.kt), i.at, i.state)}</small>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <p className="ilx-ph__notes">
+        At a terminal, type <span className="ilx-cmd">plan my new ideas</span>. Ideas are planned one at a time, newest first.
+      </p>
+    </div>
+  );
+}
+
+function PlanB() {
+  return (
+    <div className="ilx ilx-b ilx-b--plan ilx-paper">
+      <TopB crumb />
+      <div className="ilx-b__row ilx-b__head">
+        <div className="ilx-b__main">
+          <h1 className="ilx-title">Proof</h1>
+          <p className="ilx-lead">{LINE}</p>
+        </div>
+        <dl className="ilx-b__side ilx-b__facts">
+          <div>
+            <dt>Kind</dt>
+            <dd>Business · tier 2</dd>
+          </div>
+          <div>
+            <dt>Status</dt>
+            <dd>Rev A, draft · 1 Dec 2026</dd>
+          </div>
+          <div>
+            <dt>To decide</dt>
+            <dd className="ilx-open">2 decisions</dd>
+          </div>
+        </dl>
+      </div>
+      <figure className="ilx-bleed ilx-bleed--tall">
+        {HERO_IMG ? <img src={HERO_IMG} alt="Render: the Proof order list on a phone, on a bakery counter" {...IMG} /> : null}
+        <figcaption className="ilx-b__row">
+          <span className="ilx-b__main">
+            <b>Fig. 1</b> Saturday’s order list on a phone at the bakery counter (3D render).
+          </span>
+        </figcaption>
+      </figure>
+      <div className="ilx-b__row">
+        <section className="ilx-b__main">
+          <h2 className="ilx-lab">At a glance</h2>
+          <dl className="ilx-b__glance">
+            {GL.slice(0, 6).map((g) => (
+              <div key={g.k}>
+                <dt>{g.k}</dt>
+                <dd>{g.v}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+        <aside className="ilx-b__side ilx-b__side--fig">
+          <StagesFig />
+          <p className="ilx-side">
+            <b>Fig. 2</b> Spikes first, then the build stages, one prompt each. Box height shows sessions.
+          </p>
+        </aside>
+      </div>
+      <div className="ilx-b__row">
+        <section className="ilx-b__main">
+          <h2 className="ilx-lab">
+            Design options <span>decision 1 of 2: the look</span>
+          </h2>
+          <div className="ilx-b__figs">
+            <figure>
+              <div className="ilx-frame">
+                <img src={shotList} alt="Option A, the shop list: tomorrow’s loaves as a list" {...IMG} />
+              </div>
+              <figcaption>
+                <b>Fig. 3a</b> Option A: the shop list (recommended). One row per loaf, with a count.
+                <span className="ilx-pickrow">
+                  <span className="ilx-link">Pick</span>
+                </span>
+              </figcaption>
+            </figure>
+            <figure>
+              <div className="ilx-frame">
+                <img src={shotTray} alt="Option B, tomorrow’s tray: the morning’s bake as a tray" {...IMG} />
+              </div>
+              <figcaption>
+                <b>Fig. 3b</b> Option B: tomorrow’s tray. Tap a loaf to hold it.
+                <span className="ilx-pickrow">
+                  <span className="ilx-link">Pick</span>
+                </span>
+              </figcaption>
+            </figure>
+          </div>
+          <div className="ilx-note">
+            <span className="ilx-lab">Note</span>
+            <span>
+              <i className="ilx-caret" />
+              <span className="ilx-hint">e.g. A’s list, with B’s warmth</span>
+            </span>
+          </div>
+        </section>
+        <aside className="ilx-b__side ilx-b__side--opts">
+          <p className="ilx-side">Your pick and note go to the next revision of this plan.</p>
+        </aside>
+      </div>
+    </div>
+  );
+}
+
+/* ═══ C · INSTRUMENT ═══════════════════════════════════════════════════════ */
+/** A phone-sized selector: a small dial, the positions typed beside it. */
+function DialRow({ k, opts, on, seed = 1 }) {
+  const i = Math.max(0, opts.indexOf(on));
+  const a = (n) => ((-150 + (120 * n) / Math.max(1, opts.length - 1)) * Math.PI) / 180;
+  return (
+    <div className="ilx-dial">
+      <Sk w={44} h={44} label={`${k}: ${on}`}>
+        <path d={ellipse(22, 24, 15, 15, seed)} className="ilx-dw-ink" />
+        {opts.map((o, n) => (
+          <path key={o} d={line(22 + Math.cos(a(n)) * 17, 24 + Math.sin(a(n)) * 17, 22 + Math.cos(a(n)) * 21, 24 + Math.sin(a(n)) * 21, seed + n, 0.1)} className="ilx-dw-ink ilx-dw-ink--thin" />
+        ))}
+        <path d={line(22, 24, 22 + Math.cos(a(i)) * 11, 24 + Math.sin(a(i)) * 11, seed + 7, 0.1)} className="ilx-dw-ink ilx-dw-ink--bold" />
+        <circle cx={22 + Math.cos(a(i)) * 11} cy={24 + Math.sin(a(i)) * 11} r="2.2" className="ilx-dw-reddot" />
+      </Sk>
+      <Choice k={k} opts={opts} on={on} />
+    </div>
+  );
+}
+
+function HomeC() {
+  return (
+    <div className="ilx ilx-c ilx-paper">
+      <TopA on={0} />
+      <div className="ilx-c__home">
+        <section className="ilx-c__new">
+          <h2 className="ilx-lab">New idea</h2>
+          <Field className="ilx-c__field" />
+          <div className="ilx-c__knobs">
+            <Knob label="Kind" opts={['personal', 'business', 'unsure']} on="business" seed={3} />
+            <Knob label="Tier" opts={TIERS} on="3 quick" seed={8} />
+          </div>
+          <Choice k="For" opts={['its own thing', 'a project']} on="its own thing" />
+          <div className="ilx-c__acts">
+            <span className="ilx-btn ilx-key">Save to inbox</span>
+            <span className="ilx-link">Add photo</span>
+          </div>
+        </section>
+        <section className="ilx-c__bank">
+          <h2 className="ilx-lab">Ideas</h2>
+          <Faders />
         </section>
       </div>
     </div>
@@ -861,135 +785,133 @@ function HomeC() {
 
 function CaptureC() {
   return (
-    <div className="ilx ilx-ph ilx-ph--c ilx-paper">
-      <div className="ilx-c__phead">
-        <span className="ilx-c__logo ilx-ink">
-          IDEAS<b>·</b>LAB
-        </span>
-        <span className="ilx-c__lcd ilx-ink" data-c="amber">
-          <small>INBOX</small>
-          <b>02</b>
-        </span>
-      </div>
+    <div className="ilx ilx-ph ilx-ph--c">
+      <header className="ilx-ph__top">
+        <b>Ideas Lab</b>
+        <span>Inbox (2)</span>
+      </header>
       <div className="ilx-ph__body">
-        <span className="ilx-c__lab">
-          <i data-c="orange" /> DECK A · NEW IDEA
-        </span>
-        <div className="ilx-c__screen ilx-c__screen--ph">
-          <span>{TYPED}</span>
-          <i className="ilx-caret" />
-        </div>
-        <div className="ilx-c__knobs ilx-c__knobs--ph">
-          <Knob label="KIND" opts={['pers', 'biz', '?']} on="biz" seed={4} c="orange" />
-          <Knob label="TIER" opts={['3', '2', '1', '?']} on="3" seed={9} c="teal" />
-        </div>
-        <div className="ilx-c__pads">
-          <span className="ilx-c__pad ilx-ink">
-            <I n="mic" /> MIC
-          </span>
-          <span className="ilx-c__pad ilx-ink">
-            <I n="cam" /> PHOTO
-          </span>
-        </div>
+        <h4 className="ilx-lab">New idea</h4>
+        <Field className="ilx-ph__field" />
+        <DialRow k="Kind" opts={['personal', 'business', 'unsure']} on="business" seed={4} />
+        <DialRow k="Tier" opts={TIERS} on="3 quick" seed={9} />
+        <Choice k="For" opts={['its own thing', 'a project']} on="its own thing" />
+        <span className="ilx-link">Add photo</span>
       </div>
-      <span className="ilx-c__pad ilx-c__pad--go ilx-c__pad--big ilx-ink" data-c="orange">
-        SAVE ↵
-      </span>
+      <span className="ilx-btn ilx-key ilx-btn--ph">Save to inbox</span>
     </div>
   );
 }
 
+const STEPS = { waiting: 1, pulled: 1, planned: 2 };
 function InboxC() {
   return (
-    <div className="ilx ilx-ph ilx-ph--c ilx-paper">
-      <div className="ilx-c__phead">
-        <span className="ilx-c__logo ilx-ink">
-          IDEAS<b>·</b>LAB
-        </span>
-        <span className="ilx-c__lcd ilx-ink" data-c="green">
-          <small>SAVED</small>
-          <b>OK</b>
-        </span>
-      </div>
+    <div className="ilx ilx-ph ilx-ph--c">
+      <header className="ilx-ph__top">
+        <b>Ideas Lab</b>
+        <span>New idea</span>
+      </header>
       <div className="ilx-ph__body">
-        <span className="ilx-c__lab">
-          <i data-c="teal" /> INBOX · CHANNELS
-        </span>
-        {C.INBOX.map((i, n) => (
-          <div className="ilx-c__row ilx-ink" key={i.id} data-s={i.state}>
-            <span className="ilx-c__chn">CH {String(n + 1).padStart(2, '0')}</span>
-            <span className="ilx-c__rt">{i.text}</span>
-            <span className="ilx-c__meter" aria-hidden="true">
-              {Array.from({ length: 8 }, (_, k) => (
-                <i key={k} data-on={k < (i.state === 'planned' ? 6 : 2) || undefined} />
-              ))}
-            </span>
-            <span className="ilx-c__chk">
-              {i.kt} · {i.at}
-            </span>
-          </div>
-        ))}
+        <h4 className="ilx-ph__title">Inbox</h4>
+        <ul className="ilx-c__rows">
+          {C.INBOX.map((i, n) => (
+            <li key={i.id}>
+              <span>{i.text}</span>
+              <span className="ilx-c__step">
+                <Sk w={72} h={12} label={`${STEPS[i.state]} of 4: ${i.state}`}>
+                  {[0, 1, 2, 3].map((k) => (
+                    <g key={k}>
+                      {k < STEPS[i.state] && <path d={hachure(1 + k * 18, 1, 15, 9, 2.4, n * 5 + k)} className="ilx-dw-hatch ilx-dw-hatch--dark" />}
+                      <path d={rect(1 + k * 18, 1, 15, 9, n * 3 + k + 1, 0.3)} className="ilx-dw-ink ilx-dw-ink--thin" />
+                    </g>
+                  ))}
+                </Sk>
+                {meta(i.state, i.at)}
+              </span>
+            </li>
+          ))}
+        </ul>
       </div>
-      <div className="ilx-c__cue ilx-ink">
-        <small>CUE AT A TERMINAL</small>
+      <p className="ilx-ph__foot">
+        <span className="ilx-lab">At a terminal, type</span>
         <b>plan my new ideas</b>
-      </div>
+      </p>
     </div>
   );
 }
 
 function PlanC() {
   return (
-    <div className="ilx ilx-c ilx-paper">
-      <TopC on={2} />
-      <div className="ilx-c__desk ilx-c__desk--plan">
-        <section className="ilx-c__deck ilx-ink">
-          <span className="ilx-c__lab">
-            <i data-c="pink" /> DECK B · PROOF · BUSINESS · TIER 2 · DRAFT REV A
-          </span>
-          <div className="ilx-c__title ilx-c__title--big">
-            <strong>Proof</strong>
-            <span>{PROOF.line}</span>
-          </div>
-          <Track w={620} h={86} />
-          <ol className="ilx-c__glance">
-            {PROOF.glance.slice(0, 5).map((g, n) => (
-              <li key={g.k}>
-                <b>{g.k.toUpperCase()}</b>
-                <span>{g.v}</span>
-                <em>{String(n + 1).padStart(2, '0')}</em>
-              </li>
-            ))}
-          </ol>
-        </section>
-        <section className="ilx-c__deck ilx-ink">
-          <span className="ilx-c__lab">
-            <i data-c="orange" /> CUE · DESIGN OPTIONS
-          </span>
-          <div className="ilx-c__cues">
-            {[
-              ['A', 'The shop list', 'list'],
-              ['B', 'Tomorrow’s tray', 'tray'],
-            ].map(([l, t, k], i) => (
-              <figure key={l} className="ilx-c__cuepad ilx-ink" data-on={i === 0 || undefined}>
-                <OptionSketch k={k} seed={i * 9 + 4} c="teal" />
-                <figcaption>
-                  <b>{l}</b> {t}
-                </figcaption>
-              </figure>
-            ))}
-          </div>
-          <span className="ilx-c__hint ilx-hand">note: A’s list, B’s warmth</span>
-          <div className="ilx-c__pads">
-            <span className="ilx-c__pad ilx-ink" data-c="orange">
-              <I n="doc" /> EXPORT PDF
-            </span>
-            <span className="ilx-c__pad ilx-ink" data-c="teal">
-              <I n="play" s={14} /> VIDEO PROMPT
-            </span>
-          </div>
-        </section>
+    <div className="ilx ilx-c ilx-c--plan ilx-paper">
+      <PlanTop />
+      <div className="ilx-c__head">
+        <div>
+          <p className="ilx-lab">
+            Business · tier 2 · rev A, draft <span className="ilx-open">2 decisions open</span>
+          </p>
+          <h1 className="ilx-title">Proof</h1>
+          <p className="ilx-lead">{LINE}</p>
+        </div>
+        <figure className="ilx-c__meter">
+          <Meter />
+          <figcaption>
+            <span className="ilx-lab">Verdict</span>
+            <b>Go after 2 spikes</b>
+            <small>About 5 sessions · $2 a month to run</small>
+          </figcaption>
+        </figure>
       </div>
+      <figure className="ilx-plate ilx-c__hero">
+        <span className="ilx-print">{HERO_IMG ? <img src={HERO_IMG} alt="Render: the Proof order list on a phone, on a bakery counter" {...IMG} /> : null}</span>
+        <figcaption>Saturday’s order list on a phone at the bakery counter (3D render).</figcaption>
+      </figure>
+      <section className="ilx-c__stages">
+        <h2 className="ilx-lab">Stages</h2>
+        <Wave />
+      </section>
+      <section className="ilx-c__glancewrap">
+        <h2 className="ilx-lab">At a glance</h2>
+        <dl className="ilx-c__glance">
+          {GL.filter((g) => ['What', 'System', 'Potential', 'To decide'].includes(g.k)).map((g) => (
+            <div key={g.k}>
+              <dt>{g.k}</dt>
+              <dd>{g.v}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+      <section className="ilx-c__opts">
+        <h2 className="ilx-lab">
+          Design options <span>decision 1 of 2: the look</span>
+        </h2>
+        <div className="ilx-c__devices">
+          <figure>
+            <img src={deviceList} alt="Option A, the shop list, on a phone lying on the page" {...IMG} />
+            <figcaption>
+              <b>A</b> The shop list (recommended)
+              <span className="ilx-pickrow">
+                <span className="ilx-link">Pick</span>
+              </span>
+            </figcaption>
+          </figure>
+          <figure>
+            <img src={deviceTray} alt="Option B, tomorrow’s tray, on a phone lying on the page" {...IMG} />
+            <figcaption>
+              <b>B</b> Tomorrow’s tray
+              <span className="ilx-pickrow">
+                <span className="ilx-link">Pick</span>
+              </span>
+            </figcaption>
+          </figure>
+        </div>
+        <div className="ilx-note ilx-c__note">
+          <span className="ilx-lab">Note</span>
+          <span>
+            <i className="ilx-caret" />
+            <span className="ilx-hint">e.g. A’s list, with B’s warmth</span>
+          </span>
+        </div>
+      </section>
     </div>
   );
 }
@@ -1022,36 +944,30 @@ export function SiteMocks() {
       </div>
       <p className="ilx-mocks__line">{L.line}</p>
       <div className="ilx-mocks__row">
-        <Browser url={C.SITE_URL} label={`${cur.toUpperCase()} · home: capture, the inbox and your ideas`}>
+        <Browser url={C.SITE_URL} label={`${cur.toUpperCase()} · home (desktop): new idea, the inbox and your ideas`}>
           <Scaled>
             <S.Home />
           </Scaled>
         </Browser>
       </div>
       <div className="ilx-mocks__row ilx-mocks__row--phones">
-        <Phone width={272} label="New idea, on the bus" className={`ilx-phone ilx-phone--${cur}`}>
+        <Phone width={272} label="New idea (phone)" className={`ilx-phone ilx-phone--${cur}`}>
           <S.Capture />
         </Phone>
-        <Phone width={272} label="Saved: it waits in the inbox" className={`ilx-phone ilx-phone--${cur}`}>
+        <Phone width={272} label="Inbox (phone)" className={`ilx-phone ilx-phone--${cur}`}>
           <S.Inbox />
         </Phone>
         <ol className="ilx-mocks__notes">
-          <li>
-            <Micro>Paper, not pixels</Micro>
-            <span>Every surface is textured paper; lines are pen, fills are coloured pencil, notes are your red pencil.</span>
-          </li>
-          <li>
-            <Micro>Phone first</Micro>
-            <span>Capture is one screen and one tap. Kind, tier and “for” can stay on “?”.</span>
-          </li>
-          <li>
-            <Micro>Nothing runs here</Micro>
-            <span>The phone only writes. Planning waits for a terminal, so it costs nothing until you ask.</span>
-          </li>
+          {C.SITE_NOTES.map((n) => (
+            <li key={n.k}>
+              <Micro>{n.k}</Micro>
+              <span>{n.v}</span>
+            </li>
+          ))}
         </ol>
       </div>
       <div className="ilx-mocks__row">
-        <Browser url={`${C.SITE_URL}/ideas/proof`} label="A plan on the site: export, the glance, and its design options to pick from">
+        <Browser url={`${C.SITE_URL}/ideas/proof`} label="An idea’s plan page (desktop): what you read every time an idea is planned">
           <Scaled>
             <S.Plan />
           </Scaled>
@@ -1073,70 +989,82 @@ export function PickedCapture() {
   );
 }
 
-/* ── figure 2.2: three layouts, as pencil wireframes ─────────────────────── */
-const P = (d, k) => <path key={k} d={d} className="ilx-wp" />;
-const F = (d, k, c = 'graphite') => <path key={k} d={d} className="ilx-wf-fill" data-c={c} />;
-const T = (x, y, t, k, a = 'start', s) => (
-  <text key={k} x={x} y={y} textAnchor={a} className="ilx-wt" style={s ? { fontSize: s } : undefined}>
+/* ── figure 2.2: three layouts, as drafting wireframes ───────────────────── */
+const T = (x, y, t, k, a = 'start', cls = '') => (
+  <text key={k} x={x} y={y} textAnchor={a} className={`ilx-dw-t ${cls}`}>
     {t}
   </text>
 );
+const Ln = (x1, y1, x2, y2, s, k, cls = 'ilx-dw-ink ilx-dw-ink--thin') => <path key={k} d={line(x1, y1, x2, y2, s, 0.3)} className={cls} />;
+const Bx = (x, y, w, h, s, k, hatch) => <DBox key={k} x={x} y={y} w={w} h={h} seed={s} hatch={hatch} over={6} />;
+const Bl = (x, y, n, tx, ty, k) => (
+  <g key={k}>
+    <Leader x1={x} y1={y} x2={tx} y2={ty} seed={n + 60} />
+    <Balloon x={x} y={y} n={n} seed={n + 20} />
+  </g>
+);
+
+function wireTop(w, s = 1) {
+  return [Bx(10, 10, w - 20, 380, s, 'frame'), Ln(10, 44, w - 10, 44, s + 2, 'bar'), T(26, 32, 'Ideas Lab', 'logo', 'start', 'ilx-dw-t--b')];
+}
 
 function wireDesk(kind) {
-  const out = [P(rect(10, 10, 620, 380, 1, 1.2), 'frame'), P(rect(24, 22, 592, 30, 2), 'bar'), T(36, 43, 'Ideas Lab', 'logo', 'start', 17), T(600, 43, 'nav · inbox (2)', 'nav', 'end')];
+  const out = [...wireTop(640), T(614, 32, 'New idea   Inbox   Ideas', 'nav', 'end', 'ilx-dw-t--grey')];
   if (kind === 'a') {
-    out.push(P(rect(24, 66, 360, 186, 3), 'cap'), F(hachure(24, 66, 360, 32, 9, 4), 'caph', 'yellow'), T(36, 89, 'What’s the idea?', 't1', 'start', 19));
-    [118, 140, 162].forEach((y, i) => out.push(P(line(40, y, 368, y, 10 + i, 0.6), `l${i}`)));
-    out.push(T(40, 198, 'kind ☐ ☑ ☐    tier ③ 2 1 ?    for ___', 'opts'), P(rect(286, 214, 84, 26, 7), 'save'), F(hachure(286, 214, 84, 26, 5, 8), 'saveh', 'yellow'), T(328, 232, 'save', 'savet', 'middle'));
-    out.push(P(rect(398, 66, 218, 186, 9), 'inbox'), T(410, 88, 'Inbox · waiting', 'it'));
-    [104, 152, 200].forEach((y, i) => out.push(P(rect(410, y, 194, 38, 20 + i, 0.7), `c${i}`)));
-    out.push(T(24, 276, 'Recent plans', 'rp'));
-    [0, 1, 2, 3].forEach((i) => {
-      out.push(P(rect(24 + i * 150, 286, 138, 92, 30 + i), `p${i}`), P(line(24 + i * 150, 286, 162 + i * 150, 344, 40 + i, 0.5), `x${i}`), P(line(162 + i * 150, 286, 24 + i * 150, 344, 50 + i, 0.5), `y${i}`));
-    });
+    out.push(<Dim key="dim" x1={170} x2={470} y={66} label="600 px" seed={3} />);
+    out.push(Bx(170, 80, 300, 66, 4, 'field'), T(180, 99, 'New idea', 'ft', 'start', 'ilx-dw-t--grey'));
+    [166, 182, 198].forEach((y, i) => out.push(Ln(170, y, 300 - i * 30, y, 10 + i, `o${i}`)));
+    out.push(Bx(170, 212, 96, 24, 7, 'save', true), T(218, 228, 'Save', 'st', 'middle'));
+    out.push(T(170, 266, 'Inbox', 'it', 'start', 'ilx-dw-t--grey'), Ln(170, 280, 440, 280, 21, 'i1'), Ln(170, 296, 400, 296, 22, 'i2'));
+    out.push(T(170, 326, 'Ideas', 'pt', 'start', 'ilx-dw-t--grey'));
+    [340, 356, 372].forEach((y, i) => out.push(Ln(170, y, 470, y, 30 + i, `p${i}`, 'ilx-dw-ink ilx-dw-ink--hair')));
+    out.push(Bl(130, 112, 1, 168, 112, 'b1'), Bl(130, 286, 2, 168, 286, 'b2'), Bl(130, 352, 3, 168, 352, 'b3'));
   } else if (kind === 'b') {
-    out.push(P(rect(24, 64, 592, 40, 3), 'cap'), T(36, 89, 'new idea …', 'cap-t'), P(ellipse(578, 84, 26, 14, 5), 'plus'), F(hachure(556, 74, 44, 20, 4, 6), 'plush', 'yellow'), T(578, 89, '+ add', 'plus-t', 'middle'));
-    ['Waiting', 'Planned', 'Building', 'Shelved'].forEach((c, i) => {
-      const x = 24 + i * 150;
-      out.push(T(x, 128, c, `h${i}`), P(line(x, 136, x + 138, 136, 60 + i, 0.6), `u${i}`));
-      Array.from({ length: [3, 2, 1, 1][i] }, (_, j) => out.push(P(rect(x, 148 + j * 76, 138, 64, 70 + i * 5 + j), `k${i}${j}`), ...(j === 0 ? [F(hachure(x, 148, 138, 16, 6, 80 + i), `kh${i}`, ['amber', 'sky', 'green', 'graphite'][i])] : [])));
+    out.push(Bx(40, 62, 560, 34, 4, 'new'), T(52, 84, 'New idea …', 'nt', 'start', 'ilx-dw-t--grey'), Bx(526, 68, 64, 22, 6, 'save', true), T(558, 83, 'Save', 'st', 'middle'));
+    out.push(T(40, 124, 'Idea', 'h1', 'start', 'ilx-dw-t--grey'), T(400, 124, 'Status', 'h2', 'start', 'ilx-dw-t--grey'), T(520, 124, 'When', 'h3', 'start', 'ilx-dw-t--grey'), Ln(40, 132, 600, 132, 8, 'hr'));
+    const rows = ['waiting', 'waiting', 'planned', 'approved', 'building', 'shelved', 'planned'];
+    rows.forEach((st, i) => {
+      const y = 152 + i * 30;
+      out.push(Ln(40, y, 200 + ((i * 47) % 130), y, 40 + i, `t${i}`), T(400, y + 4, st, `s${i}`, 'start', 'ilx-dw-t--sm'), T(520, y + 4, ['9:42 pm', 'yesterday', 'Mon', '28 Nov', '20 Nov', '12 Nov', '2 Nov'][i], `d${i}`, 'start', 'ilx-dw-t--sm ilx-dw-t--grey'));
     });
+    out.push(Bl(22, 79, 1, 38, 79, 'b1'), Bl(22, 200, 2, 38, 200, 'b2'), Bl(474, 106, 3, 446, 112, 'b3'));
   } else {
-    [0, 1, 2].forEach((i) => out.push(P(rect(330 + i * 74, 26, 64, 22, 3 + i, 0.6), `lcd${i}`)));
-    out.push(P(rect(24, 66, 220, 312, 4), 'da'), T(36, 88, 'deck A · capture', 'dat'), P(rect(36, 98, 196, 76, 5), 'scr'), F(hachure(36, 98, 196, 76, 7, 6), 'scrh', 'graphite'));
-    [0, 1, 2].forEach((i) => out.push(P(ellipse(64 + i * 70, 222, 22, 22, 9 + i), `kn${i}`), P(line(64 + i * 70, 222, 64 + i * 70 + 12, 206, 14 + i), `kp${i}`)));
-    [0, 1, 2].forEach((i) => out.push(P(rect(36 + i * 68, 290, 58, 58, 17 + i), `pad${i}`)));
-    out.push(F(hachure(172, 290, 58, 58, 5, 20), 'padh', 'orange'));
-    out.push(P(rect(258, 66, 124, 312, 21), 'mx'), T(270, 88, 'mixer', 'mxt'));
-    [0, 1, 2, 3, 4].forEach((i) => {
-      const x = 272 + i * 21;
-      out.push(P(line(x + 8, 110, x + 8, 340, 30 + i, 0.4), `ft${i}`), P(rect(x + 2, 300 - i * 34, 12, 12, 40 + i, 0.4), `fc${i}`), F(hachure(x + 2, 300 - i * 34, 12, 12, 3, 41 + i), `fch${i}`, ['amber', 'amber', 'teal', 'teal', 'green'][i]));
+    out.push(Bx(40, 66, 230, 304, 4, 'cap'), T(54, 88, 'New idea', 'ct', 'start', 'ilx-dw-t--grey'), Bx(54, 98, 202, 66, 5, 'field'));
+    [0, 1].forEach((i) => {
+      const cx = 104 + i * 102;
+      out.push(<path key={`k${i}`} d={ellipse(cx, 222, 26, 26, 9 + i)} className="ilx-dw-ink ilx-dw-ink--thin" />, Ln(cx, 222, cx + 14, 202, 14 + i, `kp${i}`), T(cx, 268, i ? 'Tier' : 'Kind', `kt${i}`, 'middle', 'ilx-dw-t--sm'));
     });
-    out.push(P(rect(396, 66, 220, 312, 22), 'db'), T(408, 88, 'deck B · plan', 'dbt'));
-    for (let i = 0; i < 40; i += 1) out.push(P(`M${410 + i * 5} ${136 - (6 + Math.abs(Math.sin(i * 0.7) * 16))} V${136 + 6 + Math.abs(Math.sin(i * 0.7) * 16)}`, `w${i}`));
-    [186, 214, 242].forEach((y, i) => out.push(P(line(410, y, 600, y, 50 + i, 0.6), `g${i}`)));
-    [0, 1].forEach((i) => out.push(P(rect(410 + i * 98, 290, 88, 58, 60 + i), `bp${i}`)));
+    out.push(Bx(54, 312, 202, 36, 17, 'key', true), T(155, 335, 'Save', 'kt', 'middle'));
+    out.push(Bx(300, 66, 300, 304, 21, 'bank'), T(314, 88, 'Ideas', 'bt', 'start', 'ilx-dw-t--grey'));
+    [0, 1, 2, 3, 4].forEach((i) => {
+      const x = 350 + i * 52;
+      const cy = [300, 300, 236, 190, 140][i];
+      out.push(<path key={`f${i}`} d={rect(x - 2, 110, 4, 214, 30 + i, 0.2)} className="ilx-dw-ink ilx-dw-ink--hair" />, Bx(x - 13, cy - 7, 26, 14, 40 + i, `c${i}`, true), T(x, 346, `idea ${i + 1}`, `ft${i}`, 'middle', 'ilx-dw-t--sm ilx-dw-t--grey'));
+    });
+    out.push(Bl(24, 130, 1, 52, 130, 'b1'), Bl(155, 186, 2, 128, 212, 'b2'), Bl(620, 236, 3, 604, 236, 'b3'));
   }
   return out;
 }
 
 function wirePhone(kind) {
-  const out = [P(rect(8, 8, 184, 384, 2, 1.2), 'frame'), P(line(80, 22, 120, 22, 3, 0.4), 'notch')];
+  const out = [Bx(10, 10, 180, 380, 2, 'frame'), Ln(10, 44, 190, 44, 4, 'bar'), T(22, 32, 'Ideas Lab', 'logo', 'start', 'ilx-dw-t--b ilx-dw-t--sm')];
   if (kind === 'a') {
-    out.push(T(22, 56, 'What’s the idea?', 't', 'start', 15), P(rect(22, 66, 156, 120, 4), 'f'));
-    [92, 116, 140, 164].forEach((y, i) => out.push(P(line(30, y, 170, y, 10 + i, 0.5), `l${i}`)));
-    out.push(T(22, 214, 'kind  ☐ ☑ ☐', 'k'), T(22, 240, 'tier  ③ 2 1 ?', 'ti'), T(22, 266, 'for   ________', 'fo'), P(rect(22, 284, 156, 30, 7), 'ph'), T(100, 304, '+ photo', 'pht', 'middle'), P(rect(22, 330, 156, 40, 8), 's'), F(hachure(22, 330, 156, 40, 5, 9), 'sh', 'yellow'), T(100, 355, 'save', 'st', 'middle', 15));
+    out.push(T(22, 70, 'New idea', 't', 'start', 'ilx-dw-t--grey ilx-dw-t--sm'), Bx(22, 80, 156, 96, 4, 'f'));
+    [196, 214, 232].forEach((y, i) => out.push(Ln(22, y, 140 - i * 20, y, 10 + i, `o${i}`)));
+    out.push(T(22, 268, 'Add photo', 'ph', 'start', 'ilx-dw-t--sm ilx-dw-t--grey'), Bx(22, 334, 156, 36, 8, 's', true), T(100, 357, 'Save', 'st', 'middle'));
   } else if (kind === 'b') {
-    out.push(T(22, 56, 'Ideas', 't', 'start', 15));
-    ['waiting', 'planned', 'building'].forEach((c, i) => {
-      out.push(T(22, 88 + i * 98, c, `h${i}`), P(rect(22, 96 + i * 98, 156, 64, 20 + i), `k${i}`), F(hachure(22, 96 + i * 98, 156, 14, 6, 30 + i), `kh${i}`, ['amber', 'sky', 'green'][i]));
+    out.push(Bx(22, 58, 156, 28, 4, 'new'), T(30, 77, 'New idea …', 'nt', 'start', 'ilx-dw-t--sm ilx-dw-t--grey'));
+    ['waiting', 'waiting', 'planned', 'approved', 'building', 'shelved'].forEach((st, i) => {
+      const y = 112 + i * 42;
+      out.push(Ln(22, y, 120 + ((i * 37) % 50), y, 20 + i, `t${i}`), T(22, y + 19, st, `s${i}`, 'start', 'ilx-dw-t--sm ilx-dw-t--grey'));
     });
-    out.push(P(ellipse(160, 362, 18, 18, 40), 'fab'), F(hachure(144, 346, 32, 32, 4, 41), 'fabh', 'yellow'), T(160, 368, '+', 'fabt', 'middle', 18));
   } else {
-    out.push(P(rect(22, 40, 156, 90, 4), 'scr'), F(hachure(22, 40, 156, 90, 7, 5), 'scrh', 'graphite'));
-    [0, 1].forEach((i) => out.push(P(ellipse(62 + i * 76, 178, 24, 24, 9 + i), `kn${i}`), P(line(62 + i * 76, 178, 74 + i * 76, 162, 12 + i), `kp${i}`), T(62 + i * 76, 222, i ? 'tier' : 'kind', `knt${i}`, 'middle')));
-    [0, 1].forEach((i) => out.push(P(rect(22 + i * 82, 244, 74, 50, 14 + i), `pd${i}`)));
-    out.push(P(rect(22, 312, 156, 58, 18), 'go'), F(hachure(22, 312, 156, 58, 5, 19), 'goh', 'orange'), T(100, 346, 'SAVE', 'got', 'middle', 15));
+    out.push(T(22, 70, 'New idea', 't', 'start', 'ilx-dw-t--grey ilx-dw-t--sm'), Bx(22, 80, 156, 70, 4, 'scr'));
+    [0, 1].forEach((i) => {
+      const cx = 62 + i * 76;
+      out.push(<path key={`k${i}`} d={ellipse(cx, 204, 24, 24, 9 + i)} className="ilx-dw-ink ilx-dw-ink--thin" />, Ln(cx, 204, cx + 12, 186, 12 + i, `kp${i}`), T(cx, 248, i ? 'Tier' : 'Kind', `knt${i}`, 'middle', 'ilx-dw-t--sm'));
+    });
+    out.push(Bx(22, 330, 156, 40, 18, 'go', true), T(100, 355, 'Save', 'got', 'middle'));
   }
   return out;
 }
@@ -1152,7 +1080,7 @@ export function Wireframes() {
             <strong>{o.label}</strong>
             <span>{o.line}</span>
           </div>
-          <div className="ilx-wires__pair ilx-paper ilx-paper--wire" style={{ '--r': `${[-0.4, 0.3, -0.2][i]}deg` }}>
+          <div className="ilx-wires__pair ilx-paper">
             <div className="ilx-wires__desk">
               <Scaled w={640}>
                 <Sk w={640} h={400}>
