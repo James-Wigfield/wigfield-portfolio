@@ -100,7 +100,8 @@ for (const theme of THEMES) {
         return r.right > vw + 1;
       }).map((el) => el.className?.baseVal ?? el.className).slice(0, 5);
       // SVG text too small to read
-      const tiny = [...root.querySelectorAll('svg text')].filter((t) => {
+      // the site mock-ups are pictures of screens, zoomed to fit: their own text is exempt
+      const tiny = [...root.querySelectorAll('svg text')].filter((t) => !t.closest('.ilx-scaled')).filter((t) => {
         if (!t.textContent.trim()) return false;
         const r = t.getBoundingClientRect();
         if (!r.width) return false;
@@ -207,7 +208,7 @@ for (const theme of THEMES) {
     shown: document.querySelector('.ilx-mocks')?.dataset.dir,
     cap: document.querySelector('#ch-capture .ilx-ph')?.className || '',
   }));
-  ok(lookC.tab.includes('Pinboard') && lookC.shown === 'c' && lookC.cap.includes('ilx-ph--c'), 'the mock-ups follow the look pick (tab, screens, capture phone)', JSON.stringify(lookC));
+  ok(lookC.tab.includes('Paper console') && lookC.shown === 'c' && lookC.cap.includes('ilx-ph--c'), 'the mock-ups follow the look pick (tab, screens, capture phone)', JSON.stringify(lookC));
   await page.evaluate(() => document.querySelectorAll('.ilx-tab')[1].click());
   await sleep(150);
   const tabB = await page.evaluate(() => ({ shown: document.querySelector('.ilx-mocks').dataset.dir, home: Boolean(document.querySelector('.ilx-mocks .ilx-b')) }));

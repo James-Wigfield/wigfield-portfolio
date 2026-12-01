@@ -6,6 +6,7 @@ import { Hero, Workflow, Site, Capture, Format, Reading, Kit, DataShape, Privacy
 import BUILD_PROMPT_RAW from './build-prompt.md?raw';
 import { splitStages } from './stagePrompts';
 import { HERO_IMG } from './heroImg';
+import { PaperDefs } from './paper';
 import './idea-lab-plan.css';
 import './site-mocks.css';
 
@@ -159,6 +160,7 @@ export default function IdeaLabPlan() {
 
   return (
     <div className="pt-module ilp" ref={rootRef}>
+      <PaperDefs />
       <Rail active={active} progress={progress} onGo={onGo} />
       <div className="ilp-main">
         <Hero />
@@ -175,7 +177,7 @@ export default function IdeaLabPlan() {
         <BuildPath promptFor={promptFor} />
         <Specimen heroImg={HERO_IMG} />
         <footer className="ilp-foot">
-          <span className="ilp-micro">End of plan · revised · rev C</span>
+          <span className="ilp-micro">End of plan · revised · rev D</span>
           <span>Nothing here is built yet. Push and deploy wait for your OK.</span>
         </footer>
       </div>
