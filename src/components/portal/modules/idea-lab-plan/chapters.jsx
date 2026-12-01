@@ -17,11 +17,11 @@ import ExportBar from './kit/ExportBar';
 import Stages from './kit/Stages';
 import { Stamp, StatusTrack, Revisions } from './kit/Status';
 import { Phone, Browser } from './kit/Device';
-import { usePicks, choiceOf, picksMarkdown } from './kit/picks';
+import { usePicks, picksMarkdown } from './kit/picks';
 import { agentOf } from './kit/agents';
 import { HeroArt, OptionArt, SpecimenArt } from './art';
-import { HERO_IMG } from './heroImg';
 import KitSheet from './kitSamples';
+import { SiteMocks, Wireframes, DesignTiers, PickedCapture } from './siteMocks';
 import { ProofList } from './specimen/ProofScreens';
 import { PROOF } from './specimen/proof';
 import * as C from './content';
@@ -51,7 +51,7 @@ export function Hero() {
           <Micro>{C.META.kicker}</Micro>
           <h1 className="ilp-hero__title" id="ilp-title">
             {C.META.title}
-            <span className="ilp-hero__alt">working name · see sheet 08</span>
+            <span className="ilp-hero__alt">working name · the real one comes later</span>
           </h1>
           <p className="ilp-hero__stand">{C.META.standfirst}</p>
         </div>
@@ -67,7 +67,7 @@ export function Hero() {
       <Fig n="0.1" caption="The idea in one picture: you talk, a team draws, you pick, it goes round, an approved plan becomes stage prompts." by="editor">
         <HeroArt />
       </Fig>
-      <Fig n="0.2" caption="Feasibility of building Idea Lab itself, in the format every plan will use." by="architect">
+      <Fig n="0.2" caption="Feasibility of building Ideas Lab itself, in the format every plan will use." by="architect">
         <Feasibility verdict={C.HERO_VERDICT} />
       </Fig>
       <Text>{C.HERO_TEXT}</Text>
@@ -94,7 +94,7 @@ export function Workflow() {
         </ol>
       </div>
       <Fig n="1.2" caption="After: the pick → revise loop is a loop. A plan goes round it as often as you want before you approve it." by="editor" className="ilp-fig--wide">
-        <Flow {...C.AFTER} title="The workflow with Idea Lab" />
+        <Flow {...C.AFTER} title="The workflow with Ideas Lab" />
       </Fig>
       <Text>{C.WORKFLOW_TEXT}</Text>
     </Chapter>
@@ -193,12 +193,12 @@ function KindTier() {
 
 export function Format() {
   return (
-    <Chapter id="format" n="02" of={OF} rev={C.META.rev} status={C.META.status} kicker="Two settings, said out loud" title="Kind and depth" by="editor">
-      <Fig n="2.1" caption="Six kinds of plan: personal or business, by tier 3 (quick) to tier 1 (deep). The glyphs are the sub-agents that run; the bar is the rough token cost." by="editor" className="ilp-fig--wide">
+    <Chapter id="format" n="04" of={OF} rev={C.META.rev} status={C.META.status} kicker="Two settings, said out loud" title="Kind and depth" by="editor">
+      <Fig n="4.1" caption="Six kinds of plan: personal or business, by tier 3 (quick) to tier 1 (deep). The glyphs are the sub-agents that run; the bar is the rough token cost." by="editor" className="ilp-fig--wide">
         <KindTier />
       </Fig>
       <Text>{C.FORMAT_TEXT}</Text>
-      <Fig n="2.2" caption="The spine: fourteen chapters, always in this order, and which ones each kind of plan gets. A half dot means a light version." by="editor" className="ilp-fig--wide">
+      <Fig n="4.2" caption="The spine: fourteen chapters, always in this order, and which ones each kind of plan gets. A half dot means a light version." by="editor" className="ilp-fig--wide">
         <Matrix
           rows={C.SPINE.map((s, i) => ({ k: s.k, label: `${String(i + 1).padStart(2, '0')}  ${s.label}`, sub: s.pic }))}
           cols={C.COMBOS.map((c) => ({ k: c.k, label: c.short }))}
@@ -209,7 +209,12 @@ export function Format() {
         />
       </Fig>
       <D id="defaults" />
-      <Fig n="2.3" caption="The type of thing still picks the pictures: what opens “what it looks like” and “how it works” for each." by="designer">
+      <Fig n="4.3" caption="Design options, by tier, for personal and business plans alike: what you get to pick from in “Design options”." by="designer" className="ilp-fig--wide">
+        <DesignTiers />
+      </Fig>
+      <Text>{C.DESIGN_TEXT}</Text>
+      <D id="designCount" />
+      <Fig n="4.4" caption="The type of thing still picks the pictures: what opens “what it looks like” and “how it works” for each." by="designer">
         <ol className="ilp-adapt">
           {C.ADAPT.map((a) => (
             <li key={a.k} data-b="fade">
@@ -244,7 +249,7 @@ const demoPrompt = (s) =>
 
 function PlanTop() {
   return (
-    <Browser url="jameswigfield.com/portal/ideas/proof" label="The top of every plan, shown on the made-up specimen (sheet 10). The dropdown and the links work.">
+    <Browser url={`${C.SITE_URL}/ideas/proof`} label="The top of every plan, shown on the made-up specimen (sheet 11). The dropdown and the links work.">
       <div className="ilp-top">
         <div className="ilp-top__head">
           <div className="ilp-top__titles">
@@ -264,17 +269,17 @@ function PlanTop() {
 
 export function Reading() {
   return (
-    <Chapter id="reading" n="03" of={OF} rev={C.META.rev} status={C.META.status} kicker="Skim first, dig second" title="Reading a plan" by="designer">
-      <Fig n="3.1" caption="The top of every plan: kind · tier, Export PDF with the video-overview prompt under it, then the glance. Each glance line jumps to its chapter." by="designer" className="ilp-fig--wide">
+    <Chapter id="reading" n="05" of={OF} rev={C.META.rev} status={C.META.status} kicker="Skim first, dig second" title="Reading a plan" by="designer">
+      <Fig n="5.1" caption="The top of every plan: kind · tier, Export PDF with the video-overview prompt under it, then the glance. Each glance line jumps to its chapter." by="designer" className="ilp-fig--wide">
         <PlanTop />
       </Fig>
       <Text>{C.READING_TEXT}</Text>
-      <Fig n="3.2" caption="Build stages on an approved plan, mid-build: one done with its handover, one building, one to do. Each card copies its own prompt." by="architect" className="ilp-fig--wide">
+      <Fig n="5.2" caption="Build stages on an approved plan, mid-build: one done with its handover, one building, one to do. Each card copies its own prompt." by="architect" className="ilp-fig--wide">
         <Stages stages={DEMO_STAGES} promptFor={demoPrompt} slug="proof" showEditor={false} />
       </Fig>
       <Text>{C.STAGES_TEXT}</Text>
       <D id="stageSize" />
-      <Fig n="3.3" caption="From plan to video: export, one source, paste the plan’s own prompt." by="editor" className="ilp-fig--wide">
+      <Fig n="5.3" caption="From plan to video: export, one source, paste the plan’s own prompt." by="editor" className="ilp-fig--wide">
         <Flow {...C.EXPORT_FLOW} title="Export PDF to a NotebookLM video overview" />
       </Fig>
       <Text>{C.EXPORT_TEXT}</Text>
@@ -333,16 +338,16 @@ function RenderPicks() {
 /* ── 03 · visual kit ─────────────────────────────────────────────────────── */
 export function Kit({ heroImg }) {
   return (
-    <Chapter id="kit" n="04" of={OF} rev={C.META.rev} status={C.META.status} kicker="Twenty components" title="The visual kit" by="designer">
-      <Fig n="4.1" caption="The kit, every component live at small size. The decision picker works: try it." by="designer" className="ilp-fig--wide">
+    <Chapter id="kit" n="06" of={OF} rev={C.META.rev} status={C.META.status} kicker="Twenty components" title="The visual kit" by="designer">
+      <Fig n="6.1" caption="The kit, every component live at small size. The decision picker works: try it." by="designer" className="ilp-fig--wide">
         <KitSheet />
       </Fig>
       <Text>{C.KIT_TEXT}</Text>
-      <Fig n="4.2" caption="How pictures get made, by type of idea: the default tool for each type’s hero, and what else it uses." by="architect">
+      <Fig n="6.2" caption="How pictures get made, by type of idea: the default tool for each type’s hero, and what else it uses." by="architect">
         <RenderPicks />
       </Fig>
       <Text>{C.RENDER_TEXT}</Text>
-      <Fig n="4.3" caption="The specimen’s hero, made the way the kit recommends: a live HTML mock, shot headless, textured onto a phone in Blender." by="designer" className="ilp-fig--wide">
+      <Fig n="6.3" caption="The specimen’s hero, made the way the kit recommends: a live HTML mock, shot headless, textured onto a phone in Blender." by="designer" className="ilp-fig--wide">
         <ol className="ilp-pipe">
           <li data-b="fade">
             <div className="ilp-pipe__pic ilp-pipe__pic--phone">
@@ -398,12 +403,12 @@ export function Kit({ heroImg }) {
 /* ── 04 · data shape ─────────────────────────────────────────────────────── */
 export function DataShape() {
   return (
-    <Chapter id="data" n="05" of={OF} rev={C.META.rev} status={C.META.status} kicker="Plans are data" title="The data shape" by="architect">
-      <Fig n="5.1" caption="The schema. Pencil boxes hold your side of the loop: decisions and the feedback that answers them." by="architect" className="ilp-fig--wide">
+    <Chapter id="data" n="07" of={OF} rev={C.META.rev} status={C.META.status} kicker="Plans are data" title="The data shape" by="architect">
+      <Fig n="7.1" caption="The schema. An idea starts as a capture from your phone; pencil boxes hold your side of the loop: decisions and the feedback that answers them." by="architect" className="ilp-fig--wide">
         <Schema entities={C.ENTITIES} rels={C.RELS} order={C.SCHEMA_ORDER} />
       </Fig>
       <Text>{C.DATA_TEXT}</Text>
-      <Fig n="5.2" caption="Where a pick goes: your browser → the Worker → a row → the next session’s revise pass." by="architect">
+      <Fig n="7.2" caption="Where a pick goes: your browser → the Worker → a row → the next session’s revise pass." by="architect">
         <Arch {...C.PICKS_PATH} narrowAt={600} />
       </Fig>
       <Text>{C.PICKS_TEXT}</Text>
@@ -414,8 +419,8 @@ export function DataShape() {
 /* ── 05 · privacy ────────────────────────────────────────────────────────── */
 export function Privacy() {
   return (
-    <Chapter id="privacy" n="06" of={OF} rev={C.META.rev} status={C.META.status} kicker="Decide this one carefully" title="Privacy and storage" by="architect">
-      <Fig n="6.1" caption="One line through the system: what anyone on GitHub can read, and what only the signed-in portal can." by="architect">
+    <Chapter id="privacy" n="08" of={OF} rev={C.META.rev} status={C.META.status} kicker="Decide this one carefully" title="Privacy and storage" by="architect">
+      <Fig n="8.1" caption="One line through the system: what anyone loading the site can read, and what only a signed-in device can." by="architect">
         <div className="ilp-wall">
           <div className="ilp-wall__side" data-side="public">
             <span className="ilp-wall__icon" aria-hidden="true">
@@ -424,7 +429,7 @@ export function Privacy() {
                 <circle cx="12" cy="12" r="3" />
               </svg>
             </span>
-            <Micro>Public · GitHub + the site bundle</Micro>
+            <Micro>Public · the site’s bundle</Micro>
             <ul>
               {C.PUBLIC_SIDE.map((x) => (
                 <li key={x} data-b="fade">
@@ -434,7 +439,7 @@ export function Privacy() {
             </ul>
           </div>
           <div className="ilp-wall__line" aria-hidden="true">
-            <span>portal password · Worker</span>
+            <span>site password · Worker</span>
           </div>
           <div className="ilp-wall__side" data-side="private">
             <span className="ilp-wall__icon" aria-hidden="true">
@@ -443,7 +448,7 @@ export function Privacy() {
                 <path d="M8 11V8a4 4 0 018 0v3" />
               </svg>
             </span>
-            <Micro>Private · Supabase + R2, signed in</Micro>
+            <Micro>Private · D1 + R2, signed in</Micro>
             <ul>
               {C.PRIVATE_SIDE.map((x) => (
                 <li key={x} data-b="fade">
@@ -470,8 +475,8 @@ const VERDICT_KEY = [
 
 export function Skill() {
   return (
-    <Chapter id="skill" n="07" of={OF} rev={C.META.rev} status={C.META.status} kicker="How a plan gets written" title="The skill" by="editor">
-      <Fig n="7.1" caption="One run of the skill, from your voice note to a published draft." by="editor" className="ilp-fig--wide">
+    <Chapter id="skill" n="09" of={OF} rev={C.META.rev} status={C.META.status} kicker="How a plan gets written" title="The skill" by="editor">
+      <Fig n="9.1" caption="One run of the skill, from an idea in the inbox (or a voice note) to a published draft." by="editor" className="ilp-fig--wide">
         <Flow {...C.PIPELINE} title="The idea-lab skill, step by step" />
       </Fig>
       <div className="ilp-cmd" data-b="fade">
@@ -485,7 +490,7 @@ export function Skill() {
           ))}
         </ul>
       </div>
-      <Fig n="7.2" caption="Intake: a messy (made-up) voice note, restated as “what I heard”, with the questions worth asking." by="editor" className="ilp-fig--wide">
+      <Fig n="9.2" caption="Intake: a messy (made-up) voice note, restated as “what I heard”, with the questions worth asking." by="editor" className="ilp-fig--wide">
         <div className="ilp-heard">
           <div className="ilp-memo">
             <div className="ilp-memo__head">
@@ -523,10 +528,10 @@ export function Skill() {
         </div>
       </Fig>
       <Text>{C.HEARD_TEXT}</Text>
-      <Fig n="7.3" caption="The full team (tier 1): two waves in parallel, then a fresh-context sceptic. The editor briefs each wave and merges what comes back." by="editor" className="ilp-fig--wide">
+      <Fig n="9.3" caption="The full team (tier 1, with three designers): two waves in parallel, then a fresh-context sceptic. The editor briefs each wave and merges what comes back." by="editor" className="ilp-fig--wide">
         <Roster waves={C.TEAM_WAVES} />
       </Fig>
-      <Fig n="7.4" caption="Who runs at each kind · tier. A half dot is a light run: business tier 3 research checks feasibility only, with no prices or competitors." by="editor" className="ilp-fig--wide">
+      <Fig n="9.4" caption="Who runs at each kind · tier. A half dot is a light run: business tier 3 research checks feasibility only, with no prices or competitors." by="editor" className="ilp-fig--wide">
         <Matrix
           rows={C.TEAM_ROWS}
           cols={C.COMBOS.map((c) => ({ k: c.k, label: c.short }))}
@@ -535,7 +540,7 @@ export function Skill() {
           caption="Sub-agents by kind and tier"
         />
       </Fig>
-      <Fig n="7.5" caption="What each member gives back and why it earns its place. Open one for its brief and when it’s skipped." by="editor" className="ilp-fig--wide">
+      <Fig n="9.5" caption="What each member gives back and why it earns its place. Open one for its brief and when it’s skipped." by="editor" className="ilp-fig--wide">
         <ol className="ilp-team">
           {C.TEAM_SPEC.map((m) => (
             <li key={m.id} data-tone={agentOf(m.id).tone} data-b="fade">
@@ -561,7 +566,7 @@ export function Skill() {
         </ol>
       </Fig>
       <div className="ilp-split ilp-split--pair">
-        <Fig n="7.6" caption="Cut from the team, and why." by="sceptic">
+        <Fig n="9.6" caption="Cut from the team, and why." by="sceptic">
           <ol className="ilp-cut">
             {C.CUT.map((c) => (
               <li key={c.t} data-b="fade">
@@ -571,13 +576,13 @@ export function Skill() {
             ))}
           </ol>
         </Fig>
-        <Fig n="7.7" caption="Rough cost per plan by kind · tier, in thousands of tokens." by="architect">
+        <Fig n="9.7" caption="Rough cost per plan by kind · tier, in thousands of tokens." by="architect">
           <Bars rows={C.TOKEN_ROWS} unit={(v) => `${v}k`} />
         </Fig>
       </div>
       <Text>{C.TOKEN_TEXT}</Text>
       <div className="ilp-split ilp-split--pair">
-        <Fig n="7.8" caption="The feasibility verdict: four calls, judged from the dials (sheet 00 has one in use)." by="architect">
+        <Fig n="9.8" caption="The feasibility verdict: four calls, judged from the dials (sheet 00 has one in use)." by="architect">
           <ol className="ilp-vkey">
             {VERDICT_KEY.map((v) => (
               <li key={v.t} data-b="fade">
@@ -589,7 +594,7 @@ export function Skill() {
             ))}
           </ol>
         </Fig>
-        <Fig n="7.9" caption="The prototype checker, run for real on the specimen in sheet 10. In the skill a failure stops the publish." by="editor">
+        <Fig n="9.9" caption="The prototype checker, run for real on the specimen in sheet 11. In the skill a failure stops the publish." by="editor">
           <div className="ilp-term" role="img" aria-label="Checker output">
             <div className="ilp-term__bar">
               <i />
@@ -608,134 +613,77 @@ export function Skill() {
           </div>
         </Fig>
       </div>
-      <Fig n="7.10" caption="The revise pass is a loop: only the agents whose chapters got notes run again. Approving is the only way out." by="editor" className="ilp-fig--wide">
+      <Fig n="9.10" caption="The revise pass is a loop: only the agents whose chapters got notes run again. Approving is the only way out." by="editor" className="ilp-fig--wide">
         <Cycle {...C.LOOP} title="Revise and approve" />
       </Fig>
       <Text>{C.LOOP_TEXT}</Text>
-      <D id="capture" />
       <D id="skillHome" />
     </Chapter>
   );
 }
 
-/* ── 07 · the section ────────────────────────────────────────────────────── */
-const THUMB = {
-  proof: (
-    <g>
-      <rect width="160" height="96" className="ilp-th" data-tone="amber" />
-      <ellipse cx="62" cy="62" rx="34" ry="16" className="ilp-th__loaf" />
-      <path d="M44 58 C56 50, 72 50, 82 58" className="ilp-th__score" />
-      <rect x="104" y="22" width="30" height="56" rx="5" className="ilp-th__dev" />
-    </g>
-  ),
-  tide: (
-    <g>
-      <rect width="160" height="96" className="ilp-th" data-tone="blue" />
-      <path d="M0 60 C30 40, 50 40, 80 58 S130 76, 160 50 V96 H0 Z" className="ilp-th__sea" />
-      <path d="M118 16 V44 M118 16 L138 24 L118 32" className="ilp-th__flag" />
-    </g>
-  ),
-  kiln: (
-    <g>
-      <rect width="160" height="96" className="ilp-th" data-tone="magenta" />
-      <path d="M50 86 V48 A30 30 0 0 1 110 48 V86 Z" className="ilp-th__kiln" />
-      <path d="M80 76 C70 66, 78 58, 80 52 C84 60, 92 66, 80 76" className="ilp-th__flame" />
-    </g>
-  ),
-  market: (
-    <g>
-      <rect width="160" height="96" className="ilp-th" data-tone="violet" />
-      {[0, 1, 2].map((i) => (
-        <path key={i} d={`M${20 + i * 44} 50 l18 -16 l18 16 v30 h-36 z`} className="ilp-th__stall" />
-      ))}
-      <circle cx="132" cy="22" r="7" className="ilp-th__pin" />
-    </g>
-  ),
-  garden: (
-    <g>
-      <rect width="160" height="96" className="ilp-th" data-tone="green" />
-      <rect x="26" y="60" width="108" height="20" className="ilp-th__bed" />
-      {[44, 66, 88, 110].map((x) => (
-        <path key={x} d={`M${x} 60 v-14 M${x} 50 c-6 -2 -8 -8 -8 -10 M${x} 48 c6 -2 8 -8 8 -10`} className="ilp-th__sprout" />
-      ))}
-    </g>
-  ),
-};
-
-const LIFE = { captured: 'later', planned: 'blue', building: 'go', shelved: 'no' };
-
-function GalleryMock({ name }) {
+/* ── 02 · the site ──────────────────────────────────────────────────────── */
+export function Site() {
   return (
-    <Browser url="jameswigfield.com/portal/ideas" label="The gallery (made-up sample ideas)">
-      <div className="ilp-gal">
-        <aside className="ilp-gal__side" aria-hidden="true">
-          <span className="ilp-gal__brand">[ WIGZY PORTAL ]</span>
-          <span>Overview</span>
-          <span>University</span>
-          <span>Personal</span>
-          <span className="ilp-gal__sec">
-            <svg viewBox="0 0 24 24" className="ilp-gal__icon">
-              <path d="M4 20V6l14 14z" />
-              <path d="M7.5 16.5v-4l4 4z" />
-              <path d="M13 4l7 7" />
-            </svg>
-            {name}
-          </span>
-          <span className="ilp-gal__child" data-on="">
-            Ideas
-          </span>
-        </aside>
-        <div className="ilp-gal__main">
-          <div className="ilp-gal__top">
-            <strong>Ideas</strong>
-            <span className="ilp-gal__filters">
-              <b>All 5</b>
-              <span>Personal</span>
-              <span>Business</span>
-              <span>Captured</span>
-              <span>Planned</span>
-              <span>Building</span>
-              <span>Shelved</span>
-            </span>
-          </div>
-          <ul className="ilp-gal__grid">
-            {C.GALLERY.map((g) => (
-              <li key={g.slug} data-life={g.life}>
-                {g.hero === 'proof' && HERO_IMG ? (
-                  <img src={HERO_IMG} alt="" className="ilp-gal__thumb ilp-gal__thumb--img" loading="lazy" />
-                ) : (
-                  <svg viewBox="0 0 160 96" className="ilp-gal__thumb" aria-hidden="true">
-                    {THUMB[g.hero]}
-                  </svg>
-                )}
-                <strong>{g.title}</strong>
-                <span>{g.line}</span>
-                <span className="ilp-gal__kt">{g.kt}</span>
-                <Dot tone={LIFE[g.life]}>{g.life === 'planned' ? g.status : `${g.life} · ${g.status}`}</Dot>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-    </Browser>
+    <Chapter id="site" n="02" of={OF} rev={C.META.rev} status={C.META.status} kicker="Its own repo, its own Worker" title="The site" by="designer">
+      <Fig n="2.1" caption="Three looks for the new site, each drawn as real screens: home, a new idea and the inbox on a phone, and a plan. Switch between them; the tab under your pick says so." by="designer" className="ilp-fig--wide">
+        <SiteMocks />
+      </Fig>
+      <Text>{C.SITE_TEXT}</Text>
+      <D id="look" />
+      <Fig n="2.2" caption="Two layouts as wireframes, desktop and phone: lead with capture, or lead with the board." by="designer" className="ilp-fig--wide">
+        <Wireframes />
+      </Fig>
+      <Text>{C.WIRE_TEXT}</Text>
+      <D id="layout" />
+      <Fig n="2.3" caption="One Worker on a subdomain: the site, its API, and storage nobody else shares." by="architect" className="ilp-fig--wide">
+        <Arch {...C.SITE_ARCH} narrowAt={640} title="The Ideas Lab site" />
+      </Fig>
+      <Text>{C.HOST_TEXT}</Text>
+      <Fig n="2.4" caption="Pages: capture, plans, and this framework moved over from the portal." by="architect">
+        <Tree {...C.SITE_ROUTES} title="Ideas Lab pages" />
+      </Fig>
+      <D id="auth" />
+      <D id="migrate" />
+    </Chapter>
   );
 }
 
-export function Section() {
-  const { picks } = usePicks(C.PLAN_ID);
-  const name = choiceOf(dec('name'), picks).option.label;
-  const routes = { ...C.ROUTES, groups: C.ROUTES.groups.map((g, i) => (i === 0 ? { ...g, label: name } : g)) };
+/* ── 03 · capture anywhere ───────────────────────────────────────────────── */
+export function Capture() {
   return (
-    <Chapter id="section" n="08" of={OF} rev={C.META.rev} status={C.META.status} kicker="Where ideas live" title="The new section" by="designer">
-      <Fig n="8.1" caption={`The section’s one page: a gallery with each idea’s hero and where it’s up to. The name follows your pick below (now “${name}”).`} by="designer" className="ilp-fig--wide">
-        <GalleryMock name={name} />
+    <Chapter id="capture" n="03" of={OF} rev={C.META.rev} status={C.META.status} kicker="Jot it now, plan it later" title="Capture anywhere" by="architect">
+      <Fig n="3.1" caption="From your phone to a draft plan: you jot, it waits, a terminal pulls it whenever you’re next there." by="architect" className="ilp-fig--wide">
+        <Flow {...C.CAPTURE_FLOW} title="Capture now, plan later" />
       </Fig>
-      <Text>{C.SECTION_TEXT}</Text>
-      <Fig n="8.2" caption="Routes: the gallery, a plan, and the older plan pages left where they are." by="architect">
-        <Tree {...routes} />
+      <Text>{C.CAPTURE_TEXT}</Text>
+      <Fig n="3.2" caption="The capture page in the look you pick in sheet 02, and the only things it asks." by="designer" className="ilp-fig--wide">
+        <div className="ilx-capfig">
+          <PickedCapture />
+          <Ruled items={C.CAPTURE_FIELDS} />
+        </div>
       </Fig>
-      <D id="name" />
-      <D id="migrate" />
+      <Fig n="3.3" caption="Back at a terminal: the skill pulls the newest idea and leaves the rest waiting." by="editor">
+        <div className="ilp-term" role="img" aria-label="Pulling the inbox at a terminal">
+          <div className="ilp-term__bar">
+            <i />
+            <i />
+            <i />
+            <span>Terminal · any folder</span>
+          </div>
+          <pre>
+            {C.PULL_LINES.map(([k, t], i) => (
+              <span key={i} className="ilp-term__line" data-k={k || undefined} data-b="fade">
+                <b>{k === 'ok' ? '✓' : k}</b> {t}
+                {'\n'}
+              </span>
+            ))}
+          </pre>
+        </div>
+      </Fig>
+      <Text>{C.PULL_TEXT}</Text>
+      <D id="capture" />
+      <D id="pull" />
     </Chapter>
   );
 }
@@ -745,28 +693,29 @@ export function BuildPath({ promptFor }) {
   const { picks } = usePicks(C.PLAN_ID);
   const tail = picksMarkdown(C.DECISIONS, picks);
   return (
-    <Chapter id="build" n="09" of={OF} rev={C.META.rev} status={C.META.status} kicker="Phased, checked as we go" title="The build path" by="architect">
-      <Fig n="9.1" caption="Milestones in sessions. Diamonds are spikes; a pencil tick is where you check the result before the next one starts." by="architect" className="ilp-fig--wide">
+    <Chapter id="build" n="10" of={OF} rev={C.META.rev} status={C.META.status} kicker="Phased, checked as we go" title="The build path" by="architect">
+      <Fig n="10.1" caption="Milestones in sessions. Diamonds are spikes; a pencil tick is where you check the result before the next one starts." by="architect" className="ilp-fig--wide">
         <Timeline items={C.MILESTONES} unit="session" legend={C.MILESTONE_KEY} />
       </Fig>
       <Text>{C.BUILD_TEXT}</Text>
-      <Fig n="9.2" caption="This plan’s own status, and its revisions so far." by="editor">
+      <Fig n="10.2" caption="This plan’s own status, and its revisions so far." by="editor">
         <div className="ilp-statusfig">
           <StatusTrack current="revised" />
           <Revisions
             items={[
               { rev: 'A', status: 'draft', by: 'editor', what: 'First draft from the brief. A fresh-context design review of the screenshots found 20 issues; the visible ones are fixed (agent table → cards, the revise loop drawn as a cycle, real renders for placeholders, phone layout).' },
               { rev: 'B', status: 'revised', by: 'editor', what: 'Your notes: kind (personal or business) × tier 1–3, business tier 3 without pricing or competitors; an At a glance screen on every plan; Export PDF + a video-overview prompt; the build cut into stages, one prompt each. New chapters 02–03, 3 new decisions.' },
+              { rev: 'C', status: 'revised', by: 'editor', what: 'Your notes: Ideas Lab becomes its own site (its own repo, Worker, subdomain and password), with three looks and two layouts drawn to pick from; capture from your phone into an inbox the skill pulls at a terminal; every plan gives 2–3 design options by tier. New chapters 02–03, five build stages.' },
             ]}
           />
         </div>
       </Fig>
-      <Fig n="9.3" caption="Your decisions on this page. They save in this browser for now; the build moves them to the API." by="editor">
+      <Fig n="10.3" caption="Your decisions on this page. They save in this browser for now; the build moves them to the API." by="editor">
         <DecisionLedger planId={C.PLAN_ID} decisions={C.DECISIONS} />
       </Fig>
       <Text>{C.LEDGER_TEXT}</Text>
-      <Fig n="9.4" caption="Building Idea Lab, in the stage format every plan will use: four sessions, one prompt each. Your picks go with whatever you copy." by="architect" className="ilp-fig--wide" id="build-prompt">
-        <Stages stages={C.BUILD_STAGES} promptFor={(s) => promptFor(s.n)} tail={tail} slug="idea-lab" status="revised · rev B" />
+      <Fig n="10.4" caption="Building Ideas Lab, in the stage format every plan will use: five stages, one session and one prompt each. Your picks go with whatever you copy." by="architect" className="ilp-fig--wide" id="build-prompt">
+        <Stages stages={C.BUILD_STAGES} promptFor={(s) => promptFor(s.n)} tail={tail} slug="idea-lab" status="revised · rev C" />
       </Fig>
     </Chapter>
   );
@@ -775,8 +724,8 @@ export function BuildPath({ promptFor }) {
 /* ── 09 · specimen ───────────────────────────────────────────────────────── */
 export function Specimen({ heroImg }) {
   return (
-    <Chapter id="specimen" n="10" of={OF} rev={C.META.rev} status={C.META.status} kicker="Made up, clearly · drawn from plain data" title="A worked specimen" by="editor">
-      <Fig n="10.1" caption="Proof: a made-up bakery idea, drawn entirely from the data in specimen/proof.js." by="editor" className="ilp-fig--wide">
+    <Chapter id="specimen" n="11" of={OF} rev={C.META.rev} status={C.META.status} kicker="Made up, clearly · drawn from plain data" title="A worked specimen" by="editor">
+      <Fig n="11.1" caption="Proof: a made-up bakery idea, drawn entirely from the data in specimen/proof.js." by="editor" className="ilp-fig--wide">
         <PlanRenderer plan={PROOF} assets={{ 'proof-hero': heroImg }} art={specimenArt} />
       </Fig>
       <Text>{C.SPECIMEN_TEXT}</Text>

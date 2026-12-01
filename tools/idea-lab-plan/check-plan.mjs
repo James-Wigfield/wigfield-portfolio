@@ -6,8 +6,9 @@
    ≤ 40 words, never two in a row · chapters in spine order · chapters
    allowed for the plan's kind × tier (potential/market/pricing business
    only; market/pricing tier 2 or 1) · a glance whose links all land · every
-   stage has a done check · decisions have 2–3 options + a default · every
-   chapter signed by a known agent · every asset exists.
+   stage has a done check · decisions have 2–3 options + a default · the
+   "looks" chapter offers designs to pick from (2 at tiers 3 and 2, 3 at
+   tier 1) · every chapter signed by a known agent · every asset exists.
    ========================================================================== */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -92,6 +93,10 @@ for (const c of plan.chapters) {
   });
 }
 ok(inOrder, 'chapters follow the spine order');
+const looks = plan.chapters.find((c) => c.kind === 'looks');
+const want = plan.tier === 1 ? 3 : 2;
+const designs = looks?.blocks.find((b) => b.type === 'decision')?.d.options.length || 0;
+ok(Boolean(looks) && designs >= want, `design options: ${designs} to pick from (tier ${plan.tier} needs ${want})`);
 out.push(['ok', `text blocks ≤ 40 words (longest ${longest}) · ${decisions} decisions · ${signers.size} agents signed`]);
 
 for (const [k, m] of out.filter(([k]) => k !== 'ok' || process.env.VERBOSE)) console.log(`${k.padEnd(4)} ${m}`);

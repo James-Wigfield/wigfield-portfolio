@@ -25,7 +25,7 @@ export function splitStages(md) {
   const promptFor = (n) => {
     const s = sections.get(n);
     if (!s) return null;
-    const prev = n > 1 ? ` Read \`Documents/temp/handover-idea-lab-stage-${n - 1}.md\` first.` : '';
+    const prev = n > 1 ? ` Read \`C:/Users/james/Documents/personal-projects/wigfield-portfolio/Documents/temp/handover-idea-lab-stage-${n - 1}.md\` first.` : '';
     return `${preamble}\n\n## This session: stage ${n} of ${count} · ${s.title}\n\nDo only this stage.${prev}\n\n${s.body}\n\n${ending.replace(/<n>/g, String(n))}\n`;
   };
   return { count, promptFor, titles: [...sections.entries()].map(([n, s]) => ({ n, title: s.title })) };

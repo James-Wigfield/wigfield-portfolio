@@ -31,7 +31,7 @@ const ROUTE = '/portal/idea-lab-plan';
 const OUT = path.resolve(process.argv[2] || path.join(HERE, 'out', 'shots'));
 const THEMES = ['jade', 'coral', 'arcade'];
 const WIDTHS = [1440, 390];
-const CHAPTERS = ['idea', 'workflow', 'format', 'reading', 'kit', 'data', 'privacy', 'skill', 'section', 'build', 'specimen'];
+const CHAPTERS = ['idea', 'workflow', 'site', 'capture', 'format', 'reading', 'kit', 'data', 'privacy', 'skill', 'build', 'specimen'];
 fs.mkdirSync(OUT, { recursive: true });
 const PROMPT = fs.readFileSync(path.join(MOD, 'build-prompt.md'), 'utf8').replace(/\r\n/g, '\n');
 
@@ -66,7 +66,7 @@ async function open({ theme = 'jade', width = 1440, sub = '', motion = false, ex
 // 0 · the format's own rules on the shipped words
 {
   const { DECISIONS } = await import(new URL(`file:///${path.join(MOD, 'content.js').replace(/\\/g, '/')}`).href);
-  ok(DECISIONS.length === 9 && DECISIONS.every((d) => d.options.some((o) => o.id === d.rec)), 'nine open decisions, each with a recommended default');
+  ok(DECISIONS.length === 13 && DECISIONS.every((d) => d.options.some((o) => o.id === d.rec)), 'thirteen open decisions, each with a recommended default');
   const { splitStages } = await import(new URL(`file:///${path.join(MOD, 'stagePrompts.js').replace(/\\/g, '/')}`).href);
   const { BUILD_STAGES, GLANCE, CHAPTERS: CH } = await import(new URL(`file:///${path.join(MOD, 'content.js').replace(/\\/g, '/')}`).href);
   const st = splitStages(PROMPT);
@@ -75,8 +75,10 @@ async function open({ theme = 'jade', width = 1440, sub = '', motion = false, ex
   const { videoPrompt } = await import(new URL(`file:///${path.join(MOD, 'kit/nlm.js').replace(/\\/g, '/')}`).href);
   const longest = Math.max(...[1, 2, 3].flatMap((tier) => ['personal', 'business'].map((kind) => videoPrompt({ title: 'A fairly long made-up plan title', kind, tier, stages: [1, 2, 3, 4, 5] }).length)));
   ok(longest < 1000, `every video-overview prompt is under 1,000 characters (longest ${longest})`);
-  const name = DECISIONS.find((d) => d.id === 'name');
-  ok(name.options.length === 4 && name.options.some((o) => o.label === 'Idea Lab'), 'the name decision carries Idea Lab + 3 alternatives');
+  const { LOOKS } = await import(new URL(`file:///${path.join(MOD, 'content.js').replace(/\\/g, '/')}`).href);
+  const look = DECISIONS.find((d) => d.id === 'look');
+  ok(look.options.length === LOOKS.length && LOOKS.length === 3, 'three looks for the site, one decision option each');
+  ok(['site', 'capture'].every((ch) => DECISIONS.some((d) => d.chapter === ch)), 'the site and capture chapters each carry decisions');
 }
 
 // 1 · every theme × width: renders, layout, rules
@@ -145,7 +147,7 @@ for (const theme of THEMES) {
     ok(m.pairs.length === 0, `${tag}: never two text blocks in a row`, m.pairs.join(','));
     ok(m.firstNotPicture.length === 0, `${tag}: every chapter opens with a picture`, m.firstNotPicture.join(','));
     ok(m.callouts === 0, `${tag}: no left-border callout boxes`, m.callouts);
-    ok(m.decisions >= 11 && m.kit === 20, `${tag}: ${m.decisions} decision pickers, ${m.kit} kit samples`);
+    ok(m.decisions >= 15 && m.kit === 20, `${tag}: ${m.decisions} decision pickers, ${m.kit} kit samples`);
     ok(m.heroImg >= 2, `${tag}: the specimen's Cycles still loads (${m.heroImg} images)`);
     // chunked screenshots
     const CHUNK = 6000;
@@ -183,11 +185,11 @@ for (const theme of THEMES) {
   await page.click('#build-prompt .ilp-prompt__copy');
   await sleep(300);
   const clip = (await page.evaluate(() => navigator.clipboard.readText())).replace(/\r\n/g, '\n'); // Windows writes CRLF
-  ok(clip.startsWith(PROMPT.trimEnd().slice(0, 200)) && clip.includes('## This session: stage 1 of 4') && clip.includes('Private bundle per plan (picked)') && clip.includes('try B for business ideas only'), 'Copy = stage 1 prompt (shared part + its section) + the picks and notes');
+  ok(clip.startsWith(PROMPT.trimEnd().slice(0, 200)) && clip.includes('## This session: stage 1 of 5') && clip.includes('Data in Supabase (picked)') && clip.includes('try B for business ideas only'), 'Copy = stage 1 prompt (shared part + its section) + the picks and notes');
   await page.evaluate(() => document.querySelectorAll('#build-prompt .ilp-stage__copy')[2].click());
   await sleep(300);
   const clip3 = (await page.evaluate(() => navigator.clipboard.readText())).replace(/\r\n/g, '\n');
-  ok(clip3.includes('## This session: stage 3 of 4') && clip3.includes('handover-idea-lab-stage-2.md') && !clip3.includes('## M0 ·'), 'a stage card copies only its own stage, pointing at the last handover');
+  ok(clip3.includes('## This session: stage 3 of 5') && clip3.includes('handover-idea-lab-stage-2.md') && !clip3.includes('## M0 ·'), 'a stage card copies only its own stage, pointing at the last handover');
   // Clear asks once before it clears
   await page.evaluate(() => [...document.querySelectorAll('.ilp-linkbtn')].find((b) => b.textContent.startsWith('Clear'))?.click());
   await sleep(100);
@@ -197,11 +199,19 @@ for (const theme of THEMES) {
   await sleep(150);
   const cleared = await page.$$eval('#dec-storage .ilp-opt[aria-checked="true"]', (b) => b.length);
   ok(cleared === 0, 'Clear puts every decision back on its default');
-  // the section name follows the pick
-  await page.evaluate(() => document.querySelectorAll('#dec-name .ilp-opt')[2].click());
+  // the mock-ups follow the look pick: tab C is marked, and the capture phone in chapter 03 turns into C
+  await page.evaluate(() => document.querySelectorAll('#dec-look .ilp-opt')[2].click());
+  await sleep(200);
+  const lookC = await page.evaluate(() => ({
+    tab: [...document.querySelectorAll('.ilx-tab')].find((t) => t.querySelector('.ilx-tab__pick'))?.textContent || '',
+    shown: document.querySelector('.ilx-mocks')?.dataset.dir,
+    cap: document.querySelector('#ch-capture .ilx-ph')?.className || '',
+  }));
+  ok(lookC.tab.includes('Pinboard') && lookC.shown === 'c' && lookC.cap.includes('ilx-ph--c'), 'the mock-ups follow the look pick (tab, screens, capture phone)', JSON.stringify(lookC));
+  await page.evaluate(() => document.querySelectorAll('.ilx-tab')[1].click());
   await sleep(150);
-  const named = await page.$eval('.ilp-gal__sec', (s) => s.textContent.trim());
-  ok(named === 'Proving Ground', 'the gallery mock takes the picked section name', named);
+  const tabB = await page.evaluate(() => ({ shown: document.querySelector('.ilx-mocks').dataset.dir, home: Boolean(document.querySelector('.ilx-mocks .ilx-b')) }));
+  ok(tabB.shown === 'b' && tabB.home, 'a look tab switches every screen without changing the pick', JSON.stringify(tabB));
   await page.evaluate(() => localStorage.removeItem('ilp:picks:idea-lab-plan'));
   await page.close();
 }
@@ -210,7 +220,7 @@ for (const theme of THEMES) {
   const n = await page.$$eval('.ilp-ch', (c) => c.length);
   await page.evaluate(() => document.querySelectorAll('#dec-storage .ilp-opt')[0].click());
   const picked = await page.$$eval('#dec-storage .ilp-opt[aria-checked="true"]', (b) => b.length);
-  ok(n === 10 && picked === 1, 'renders and picks (in memory) with storage blocked', n);
+  ok(n === 11 && picked === 1, 'renders and picks (in memory) with storage blocked', n);
   await page.close();
 }
 

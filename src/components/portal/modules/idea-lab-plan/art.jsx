@@ -58,6 +58,46 @@ const Page = ({ x, y, w = 30, h = 40, tone, lines = 3, b = 'pop' }) => (
   </g>
 );
 
+// rev C · rows of little screens: how many design options each tier gets
+function desRow(counts, greyFirst = false) {
+  const tones = ['blue', 'magenta', 'amber'];
+  return (
+    <g>
+      {counts.map((n, t) => (
+        <g key={t} transform={`translate(${14 + t * 62},20)`}>
+          {Array.from({ length: n }, (_, i) => (
+            <g key={i} transform={`translate(${i * 17},${i * 4})`}>
+              <g data-b="pop">
+                <rect width="22" height="34" rx="1.5" className={greyFirst && t === 0 ? 'ilp-a-sheet' : 'ilp-a-solid'} data-tone={greyFirst && t === 0 ? 'later' : tones[i]} />
+              </g>
+            </g>
+          ))}
+          <text x="20" y="72" textAnchor="middle" className="ilp-a-cap">tier {3 - t}</text>
+        </g>
+      ))}
+    </g>
+  );
+}
+
+// rev C · an inbox list → how many plans get drawn in one go
+function pullArt(n, cap) {
+  return (
+    <g>
+      <g data-b="pop">
+        <rect x="18" y="20" width="76" height="62" rx="2" className="ilp-a-sheet" />
+        {[0, 1, 2].map((i) => (
+          <path key={i} d={`M26 ${34 + i * 16}h58`} className={i < n ? 'ilp-a-line' : 'ilp-a-hair'} data-tone={i < n ? 'pencil' : undefined} />
+        ))}
+      </g>
+      <Arrow d="M98 50 H120" />
+      {Array.from({ length: n }, (_, i) => (
+        <Sheet key={i} x={126 + i * 14} y={24 + i * 8} w={36} h={48} tone="blue" />
+      ))}
+      <text x="100" y="102" textAnchor="middle" className="ilp-a-cap">{cap}</text>
+    </g>
+  );
+}
+
 const ART = {
   /* when the kind or tier isn't said */
   'def-fixed': (
@@ -304,7 +344,7 @@ const ART = {
     <g>
       <g data-b="pop">
         <rect x="14" y="14" width="172" height="82" rx="2" className="ilp-a-sheet" />
-        <text x="24" y="32" className="ilp-a-code ilp-a-code--sm">wigfield-portfolio/</text>
+        <text x="24" y="32" className="ilp-a-code ilp-a-code--sm">ideas-lab/</text>
         <text x="40" y="50" className="ilp-a-code ilp-a-code--sm">.claude/skills/idea-lab</text>
         <text x="40" y="66" className="ilp-a-code ilp-a-code--sm">tools/idea-lab/</text>
         <text x="40" y="82" className="ilp-a-code ilp-a-code--sm">…/idea-lab/schema</text>
@@ -387,7 +427,7 @@ const ART = {
           </g>
         </g>
       ))}
-      <text x="100" y="96" textAnchor="middle" className="ilp-a-cap">listed, linked, untouched</text>
+      <text x="100" y="96" textAnchor="middle" className="ilp-a-cap">left in the portal</text>
     </g>
   ),
   'mig-all': (
@@ -433,6 +473,235 @@ const ART = {
         </g>
       </g>
       <text x="62" y="80" textAnchor="middle" className="ilp-a-cap">Second Breath → new</text>
+    </g>
+  ),
+  /* rev C · the site's look (fixed colours: these are pictures of the screens) */
+  'look-a': (
+    <g>
+      <g data-b="pop">
+        <rect x="26" y="12" width="148" height="84" fill="#f5f1e8" stroke="#1f2530" strokeWidth="1.3" />
+        <path d="M26 33h148M26 54h148M26 75h148M63 12v84M100 12v84M137 12v84" stroke="rgba(43,90,168,0.16)" strokeWidth="1" />
+        <text x="40" y="48" style={{ font: "400 27px 'Instrument Serif', serif", fill: '#1f2530' }}>
+          Ideas
+        </text>
+        <path d="M40 56 C66 61, 92 52, 116 57" stroke="#c3372c" strokeWidth="2.2" fill="none" strokeLinecap="round" />
+        <path d="M40 72h70M40 82h52" stroke="#868c95" strokeWidth="2" strokeLinecap="round" />
+        <rect x="126" y="70" width="38" height="16" fill="#1f2530" />
+      </g>
+    </g>
+  ),
+  'look-b': (
+    <g>
+      <g data-b="pop">
+        <rect x="26" y="12" width="148" height="84" fill="#0d0f12" stroke="#353b45" strokeWidth="1.3" />
+        <rect x="26" y="12" width="34" height="84" fill="#14171c" />
+        <path d="M33 26h18M33 38h14M33 50h16" stroke="#6b737d" strokeWidth="2" strokeLinecap="round" />
+        <rect x="68" y="20" width="98" height="16" fill="#14171c" stroke="#353b45" />
+        <text x="73" y="32" style={{ font: "700 12px 'IBM Plex Mono', monospace", fill: '#c5f26b' }}>
+          ›
+        </text>
+        <path d="M84 28h46" stroke="#dde2e8" strokeWidth="2" strokeLinecap="round" />
+        {[
+          [48, '#f0b45a', 70],
+          [62, '#7fb0ff', 56],
+          [76, '#c5f26b', 64],
+        ].map(([y, c, l]) => (
+          <g key={y}>
+            <circle cx="74" cy={y} r="2.6" fill={c} />
+            <path d={`M82 ${y}h${l}`} stroke="#9aa3ad" strokeWidth="2" strokeLinecap="round" />
+          </g>
+        ))}
+      </g>
+    </g>
+  ),
+  'look-c': (
+    <g>
+      <g data-b="pop">
+        <rect x="26" y="12" width="148" height="84" fill="#f4ecdd" stroke="#231f1c" strokeWidth="1.3" />
+        <text x="36" y="38" style={{ font: "400 17px 'Anton', sans-serif", fill: '#231f1c' }}>
+          GOT AN
+        </text>
+        <text x="36" y="56" style={{ font: "400 17px 'Anton', sans-serif", fill: '#231f1c' }}>
+          IDEA?
+        </text>
+        <rect x="104" y="20" width="58" height="34" fill="#ffe169" transform="rotate(-4 133 37)" />
+        <circle cx="133" cy="20" r="3" fill="#ff7d6e" />
+        <rect x="38" y="66" width="34" height="22" fill="#bfeedd" transform="rotate(3 55 77)" />
+        <rect x="82" y="66" width="34" height="22" fill="#c9e0ff" transform="rotate(-2 99 77)" />
+        <rect x="126" y="66" width="34" height="22" fill="#e6dfd3" transform="rotate(2 143 77)" />
+      </g>
+    </g>
+  ),
+  /* rev C · home layout */
+  'lay-capture': (
+    <g>
+      <g data-b="pop">
+        <rect x="24" y="12" width="152" height="86" className="ilp-a-sheet" />
+        <rect x="32" y="22" width="84" height="40" className="ilp-a-solid" data-tone="pencil" />
+        <text x="74" y="46" textAnchor="middle" className="ilp-a-code">idea?</text>
+        <path d="M126 26h42M126 36h42M126 46h42M126 56h28" className="ilp-a-hair" />
+        {[0, 1, 2, 3].map((i) => (
+          <rect key={i} x={32 + i * 36} y="70" width="30" height="20" className="ilp-a-sheet" data-tone="later" />
+        ))}
+      </g>
+      <text x="100" y="108" textAnchor="middle" className="ilp-a-cap">box · inbox · plans</text>
+    </g>
+  ),
+  'lay-board': (
+    <g>
+      <g data-b="pop">
+        <rect x="24" y="12" width="152" height="86" className="ilp-a-sheet" />
+        {[0, 1, 2, 3].map((i) => (
+          <g key={i}>
+            <path d={`M${32 + i * 36} 28h28`} className="ilp-a-line" />
+            {Array.from({ length: [3, 2, 1, 1][i] }, (_, j) => (
+              <rect key={j} x={32 + i * 36} y={34 + j * 20} width="28" height="15" className="ilp-a-sheet" data-tone="later" />
+            ))}
+          </g>
+        ))}
+        <circle cx="162" cy="20" r="6" className="ilp-a-solid" data-tone="pencil" />
+        <path d="M162 17v6M159 20h6" className="ilp-a-line" />
+      </g>
+      <text x="100" y="108" textAnchor="middle" className="ilp-a-cap">columns · a + button</text>
+    </g>
+  ),
+  /* rev C · sign-in */
+  'auth-pass': (
+    <g>
+      <g transform="translate(30,28)">
+        <g data-b="pop">{phoneShape(0, 0, 1.1)}</g>
+      </g>
+      <Arrow d="M66 54 H90" />
+      <g data-b="pop">
+        <rect x="96" y="40" width="80" height="26" rx="2" className="ilp-a-sheet" />
+        <text x="136" y="57" textAnchor="middle" className="ilp-a-code">• • • • • •</text>
+      </g>
+      <text x="100" y="100" textAnchor="middle" className="ilp-a-cap">remembered per device</text>
+    </g>
+  ),
+  'auth-access': (
+    <g>
+      <g data-b="pop">
+        <path d="M24 34h60v40H24z" className="ilp-a-sheet" />
+        <path d="M24 34l30 22 30-22" className="ilp-a-line" />
+      </g>
+      <Arrow d="M90 54 H114" />
+      <g data-b="pop">
+        <rect x="120" y="40" width="60" height="26" rx="2" className="ilp-a-sheet" />
+        <text x="150" y="57" textAnchor="middle" className="ilp-a-code">482 913</text>
+      </g>
+      <text x="100" y="100" textAnchor="middle" className="ilp-a-cap">a code by email</text>
+    </g>
+  ),
+  'auth-portal': (
+    <g>
+      <g data-b="pop">
+        <rect x="22" y="32" width="66" height="40" rx="2" className="ilp-a-sheet" data-tone="later" />
+        <text x="55" y="56" textAnchor="middle" className="ilp-a-code">portal</text>
+      </g>
+      <path d="M90 52 H110" className="ilp-a-line" data-tone="maybe" data-b="draw" />
+      <g data-b="pop">
+        <rect x="112" y="32" width="66" height="40" rx="2" className="ilp-a-sheet" />
+        <text x="145" y="56" textAnchor="middle" className="ilp-a-code">site</text>
+      </g>
+      <text x="100" y="100" textAnchor="middle" className="ilp-a-cap" data-tone="maybe">tied back to the portal</text>
+    </g>
+  ),
+  /* rev C · design options per tier */
+  'des-tier': desRow([2, 2, 3], true),
+  'des-two': desRow([2, 2, 2]),
+  'des-three': desRow([3, 3, 3]),
+  /* rev C · capture + pull */
+  'cap-page': (
+    <g>
+      <g transform="translate(24,24)">
+        <g data-b="pop">
+          {phoneShape(0, 0, 1.2)}
+          <path d="M6 14h20M6 20h16M6 26h18" className="ilp-a-hair" />
+          <rect x="5" y="44" width="22" height="7" className="ilp-a-solid" data-tone="pencil" />
+        </g>
+      </g>
+      <Arrow d="M66 54 H100" />
+      <g data-b="pop">
+        <rect x="106" y="30" width="72" height="48" rx="2" className="ilp-a-sheet" />
+        <text x="114" y="44" className="ilp-a-cap">inbox</text>
+        <path d="M114 54h52M114 64h40" className="ilp-a-hair" />
+      </g>
+      <text x="100" y="102" textAnchor="middle" className="ilp-a-cap">type or dictate · one tap</text>
+    </g>
+  ),
+  'cap-voice': (
+    <g>
+      <g transform="translate(24,24)">
+        <g data-b="pop">
+          {phoneShape(0, 0, 1.2)}
+          <path d="M6 30v-4M10 32v-10M14 34v-14M18 31v-8M22 29v-3M26 30v-5" className="ilp-a-line" data-tone="pencil" />
+        </g>
+      </g>
+      <Arrow d="M66 54 H96" />
+      <g data-b="pop">
+        <rect x="102" y="36" width="34" height="36" rx="2" className="ilp-a-solid" data-tone="green" />
+        <text x="119" y="58" textAnchor="middle" className="ilp-a-code">R2</text>
+      </g>
+      <Arrow d="M140 54 H156" />
+      <g data-b="pop">
+        <rect x="160" y="38" width="30" height="24" rx="2" className="ilp-a-dev" />
+        <path d="M175 62v6M168 70h14" className="ilp-a-line" />
+      </g>
+      <text x="100" y="102" textAnchor="middle" className="ilp-a-cap">transcribed at the PC</text>
+    </g>
+  ),
+  'cap-app': (
+    <g>
+      <g data-b="pop">
+        <path d="M26 30h70v32H52l-12 10v-10H26z" className="ilp-a-sheet" />
+        <text x="61" y="50" textAnchor="middle" className="ilp-a-code">save_idea</text>
+      </g>
+      <Arrow d="M100 48 H124" />
+      <g data-b="pop">
+        <rect x="128" y="30" width="54" height="40" rx="2" className="ilp-a-sheet" />
+        <text x="136" y="44" className="ilp-a-cap">inbox</text>
+        <path d="M136 54h36M136 62h26" className="ilp-a-hair" />
+      </g>
+      <text x="100" y="98" textAnchor="middle" className="ilp-a-cap">from a chat on the phone</text>
+    </g>
+  ),
+  'pull-one': pullArt(1, 'one at a time'),
+  'pull-all': pullArt(3, 'all in one go'),
+  'pull-pick': (
+    <g>
+      <g data-b="pop">
+        <rect x="30" y="18" width="92" height="66" rx="2" className="ilp-a-sheet" />
+        {[0, 1, 2].map((i) => (
+          <g key={i}>
+            <rect x="38" y={28 + i * 18} width="9" height="9" className="ilp-a-sheet" />
+            <path d={`M54 ${33 + i * 18}h56`} className="ilp-a-hair" />
+          </g>
+        ))}
+        <path d="M39 50l3 3 5-6" className="ilp-a-line" data-tone="pencil" />
+      </g>
+      <text x="152" y="62" textAnchor="middle" className="ilp-a-code" style={{ fontSize: 30 }}>
+        ?
+      </text>
+      <text x="100" y="102" textAnchor="middle" className="ilp-a-cap">you choose which</text>
+    </g>
+  ),
+  'store-supa': (
+    <g>
+      <g data-b="pop">
+        <ellipse cx="100" cy="30" rx="26" ry="7" className="ilp-a-solid" data-tone="green" />
+        <path d="M74 30v36c0 4 12 7 26 7s26-3 26-7V30" className="ilp-a-solid" data-tone="green" />
+      </g>
+      <g data-b="pop">
+        <rect x="12" y="40" width="44" height="26" rx="2" className="ilp-a-sheet" data-tone="later" />
+        <text x="34" y="57" textAnchor="middle" className="ilp-a-code">portal</text>
+      </g>
+      <g data-b="pop">
+        <rect x="144" y="40" width="44" height="26" rx="2" className="ilp-a-sheet" />
+        <text x="166" y="57" textAnchor="middle" className="ilp-a-code">site</text>
+      </g>
+      <path d="M58 53 H72 M128 53 H142" className="ilp-a-line" data-b="draw" />
+      <text x="100" y="100" textAnchor="middle" className="ilp-a-cap" data-tone="maybe">one database, two sites</text>
     </g>
   ),
   'pay-later': (

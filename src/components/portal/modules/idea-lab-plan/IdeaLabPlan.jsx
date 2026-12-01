@@ -2,14 +2,15 @@ import { useEffect, useRef, useState } from 'react';
 import { usePortalRoute } from '../../portalRoute';
 import { refreshBuilds, reducedMotion } from './kit/motion';
 import { CHAPTERS } from './content';
-import { Hero, Workflow, Format, Reading, Kit, DataShape, Privacy, Skill, Section, BuildPath, Specimen, AgentLegend } from './chapters';
+import { Hero, Workflow, Site, Capture, Format, Reading, Kit, DataShape, Privacy, Skill, BuildPath, Specimen, AgentLegend } from './chapters';
 import BUILD_PROMPT_RAW from './build-prompt.md?raw';
 import { splitStages } from './stagePrompts';
 import { HERO_IMG } from './heroImg';
 import './idea-lab-plan.css';
+import './site-mocks.css';
 
 /* ============================================================================
-   IDEA LAB · PLAN  (Personal section)
+   IDEAS LAB · PLAN  (Personal section)
    ----------------------------------------------------------------------------
    The plan for a standard way to turn a spoken idea into a visual plan:
    a new sidebar section, one plan format + a visual kit + a renderer, and a
@@ -17,7 +18,11 @@ import './idea-lab-plan.css';
    and stage prompts written only from the approved plan. Rev B adds the two
    settings (kind: personal | business × tier 3 quick → 1 deep), the At a
    glance screen, Export PDF + a video-overview prompt, and the build cut into
-   stages. This page doesn't build any of that; build-prompt.md (cut into one
+   stages. Rev C moves Ideas Lab to its own site (own repo, Worker,
+   subdomain, password; three looks + two layouts drawn in siteMocks.jsx),
+   adds capture from a phone into an inbox the skill pulls at a terminal,
+   and makes every plan's designs 2–3 options by tier. This page doesn't
+   build any of that; build-prompt.md (cut into one
    prompt per stage by stagePrompts.js, shown in chapter 09) is for the later
    sessions that do.
 
@@ -29,7 +34,8 @@ import './idea-lab-plan.css';
    Map:  content.js (every word) · chapters.jsx (the chapters)
          kit/ (the seed of the visual kit, one component per file)
          kitSamples.jsx (chapter 03's live component sheet)
-         art.jsx (hero + option drawings) · specimen/ (the made-up bakery:
+         art.jsx (hero + option drawings) · siteMocks.jsx + site-mocks.css
+         (the new site's mock-ups) · specimen/ (the made-up bakery:
          plan data, mock screens, the Blender hero still)
    Checks: tools/idea-lab-plan/ (page-check.mjs, check-plan.mjs, blender/)
    Deep link: /portal/idea-lab-plan/<chapter id>
@@ -158,17 +164,18 @@ export default function IdeaLabPlan() {
         <Hero />
         <AgentLegend />
         <Workflow />
+        <Site />
+        <Capture />
         <Format />
         <Reading />
         <Kit heroImg={HERO_IMG} />
         <DataShape />
         <Privacy />
         <Skill />
-        <Section />
         <BuildPath promptFor={promptFor} />
         <Specimen heroImg={HERO_IMG} />
         <footer className="ilp-foot">
-          <span className="ilp-micro">End of plan · revised · rev B</span>
+          <span className="ilp-micro">End of plan · revised · rev C</span>
           <span>Nothing here is built yet. Push and deploy wait for your OK.</span>
         </footer>
       </div>
