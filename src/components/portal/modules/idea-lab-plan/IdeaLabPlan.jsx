@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { usePortalRoute } from '../../portalRoute';
 import { refreshBuilds, reducedMotion } from './kit/motion';
 import { CHAPTERS } from './content';
-import { Hero, Workflow, Format, Kit, DataShape, Privacy, Skill, Section, BuildPath, Specimen, AgentLegend } from './chapters';
+import { Hero, Workflow, Format, Reading, Kit, DataShape, Privacy, Skill, Section, BuildPath, Specimen, AgentLegend } from './chapters';
 import BUILD_PROMPT_RAW from './build-prompt.md?raw';
+import { splitStages } from './stagePrompts';
 import { HERO_IMG } from './heroImg';
 import './idea-lab-plan.css';
 
@@ -13,9 +14,12 @@ import './idea-lab-plan.css';
    The plan for a standard way to turn a spoken idea into a visual plan:
    a new sidebar section, one plan format + a visual kit + a renderer, and a
    Claude skill with a small sub-agent team, a pick → revise → approve loop
-   and a build prompt written only from the approved plan. This page doesn't
-   build any of that; build-prompt.md (shown in chapter 08) is for the later
-   session that does.
+   and stage prompts written only from the approved plan. Rev B adds the two
+   settings (kind: personal | business × tier 3 quick → 1 deep), the At a
+   glance screen, Export PDF + a video-overview prompt, and the build cut into
+   stages. This page doesn't build any of that; build-prompt.md (cut into one
+   prompt per stage by stagePrompts.js, shown in chapter 09) is for the later
+   sessions that do.
 
    The page is the first specimen of the format it proposes: one styled
    scroll (no tabs), a slim sticky chapter rail, every chapter opening with a
@@ -31,8 +35,8 @@ import './idea-lab-plan.css';
    Deep link: /portal/idea-lab-plan/<chapter id>
    ========================================================================== */
 
-// a Windows checkout (core.autocrlf) gives CRLF; copy clean LF text
-const BUILD_PROMPT = BUILD_PROMPT_RAW.replace(/\r\n/g, '\n');
+// a Windows checkout (core.autocrlf) gives CRLF; stagePrompts copies clean LF text
+const { promptFor } = splitStages(BUILD_PROMPT_RAW);
 
 
 function Rail({ active, progress, onGo }) {
@@ -67,7 +71,7 @@ function Rail({ active, progress, onGo }) {
         <li className="ilp-rail__extra">
           <a href="#build-prompt" onClick={(e) => { e.preventDefault(); go('build-prompt'); }}>
             <span className="ilp-rail__n">↳</span>
-            <span className="ilp-rail__t">Build prompt</span>
+            <span className="ilp-rail__t">Stage prompts</span>
           </a>
         </li>
       </ol>
@@ -155,15 +159,16 @@ export default function IdeaLabPlan() {
         <AgentLegend />
         <Workflow />
         <Format />
+        <Reading />
         <Kit heroImg={HERO_IMG} />
         <DataShape />
         <Privacy />
         <Skill />
         <Section />
-        <BuildPath prompt={BUILD_PROMPT} />
+        <BuildPath promptFor={promptFor} />
         <Specimen heroImg={HERO_IMG} />
         <footer className="ilp-foot">
-          <span className="ilp-micro">End of plan · draft · rev A</span>
+          <span className="ilp-micro">End of plan · revised · rev B</span>
           <span>Nothing here is built yet. Push and deploy wait for your OK.</span>
         </footer>
       </div>

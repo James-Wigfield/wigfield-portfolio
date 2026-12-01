@@ -3,9 +3,11 @@
    becomes in M1). Checks a plan written as data against the format's rules.
      node tools/idea-lab-plan/check-plan.mjs            (checks the specimen)
    Rules: schema basics · every chapter opens with a picture · text blocks
-   ≤ 40 words, never two in a row · chapters in spine order · business
-   chapters only on business ideas · decisions have 2–3 options + a default ·
-   every chapter signed by a known agent · every asset exists.
+   ≤ 40 words, never two in a row · chapters in spine order · chapters
+   allowed for the plan's kind × tier (potential/market/pricing business
+   only; market/pricing tier 2 or 1) · a glance whose links all land · every
+   stage has a done check · decisions have 2–3 options + a default · every
+   chapter signed by a known agent · every asset exists.
    ========================================================================== */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -14,14 +16,15 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const MOD = path.resolve(HERE, '../../src/components/portal/modules/idea-lab-plan');
 const { PROOF } = await import(pathToFileURL(path.join(MOD, 'specimen/proof.js')).href);
-const { SPINE } = await import(pathToFileURL(path.join(MOD, 'content.js')).href);
+const { SPINE, BUSINESS_ONLY: BIZ, TIER2_UP } = await import(pathToFileURL(path.join(MOD, 'content.js')).href);
 const { AGENTS } = await import(pathToFileURL(path.join(MOD, 'kit/agents.js')).href);
 
-const TYPES = ['app', 'game', 'business', 'physical', 'research'];
+const TYPES = ['app', 'game', 'physical', 'research'];
+const KINDS = ['personal', 'business'];
 const STATUS = ['draft', 'revised', 'approved'];
-const VISUAL = new Set(['render', 'screen', 'day', 'feasibility', 'decision', 'arch', 'tree', 'bars', 'map2x2', 'pricing', 'timeline', 'matrix', 'roster', 'schema', 'status', 'locked']);
+const VISUAL = new Set(['render', 'screen', 'wireframe', 'day', 'feasibility', 'decision', 'arch', 'tree', 'bars', 'map2x2', 'pricing', 'timeline', 'matrix', 'roster', 'schema', 'status', 'stages', 'locked']);
 const KNOWN = new Set([...VISUAL, 'text', 'prompt']);
-const BUSINESS_ONLY = new Set(['market']);
+const BUSINESS_ONLY = new Set(BIZ);
 const words = (s) => String(s ?? '').split(/\s+/).filter(Boolean).length;
 
 const plan = PROOF;
@@ -38,6 +41,13 @@ const ok = (cond, msg, warnOnly = false) => {
 ok(plan.schema === 'idea-lab/plan@1', `schema ${plan.schema}`);
 ok(typeof plan.slug === 'string' && /^[a-z0-9-]+$/.test(plan.slug), `slug "${plan.slug}"`);
 ok(TYPES.includes(plan.type), `type ${plan.type}`);
+ok(KINDS.includes(plan.kind) && [1, 2, 3].includes(plan.tier), `kind · tier: ${plan.kind} · ${plan.tier}`);
+ok(Array.isArray(plan.glance) && plan.glance.length >= 5 && plan.glance.length <= 8, `glance: ${plan.glance?.length} lines (5–8)`);
+for (const g of plan.glance || []) {
+  ok(plan.chapters.some((c) => c.id === g.to), `glance "${g.k}" links to a real chapter (${g.to})`);
+  ok(words(g.v) <= 25, `glance "${g.k}" ≤ 25 words (${words(g.v)})`);
+}
+ok(Array.isArray(plan.stages) && plan.stages.length >= 1 && plan.stages.every((s) => s.done && s.builds?.length), `${plan.stages?.length} stages, each with builds and a done check`);
 ok(STATUS.includes(plan.status) && /^[A-Z]$/.test(plan.rev), `status ${plan.status} · rev ${plan.rev}`);
 ok(Array.isArray(plan.revisions) && plan.revisions.some((r) => r.rev === plan.rev), 'the current rev is in the revision history');
 ok(Array.isArray(plan.chapters) && plan.chapters.length > 0, `${plan.chapters.length} chapters`);
@@ -56,7 +66,8 @@ for (const c of plan.chapters) {
   lastIdx = Math.max(lastIdx, idx);
   ok(Boolean(AGENTS[c.by]), `chapter ${c.id}: signed by a known agent (${c.by})`);
   signers.add(c.by);
-  if (BUSINESS_ONLY.has(c.kind)) ok(plan.type === 'business', `chapter ${c.id}: business chapter on a ${plan.type} idea`);
+  if (BUSINESS_ONLY.has(c.kind)) ok(plan.kind === 'business', `chapter ${c.id}: business chapter on a ${plan.kind} plan`);
+  if (TIER2_UP.includes(c.kind)) ok(plan.tier <= 2, `chapter ${c.id}: market and pricing start at tier 2 (this plan is tier ${plan.tier})`);
   ok(c.blocks.length > 0 && VISUAL.has(c.blocks[0].type), `chapter ${c.id}: opens with a picture (${c.blocks[0]?.type})`);
   c.blocks.forEach((b, i) => {
     ok(KNOWN.has(b.type), `chapter ${c.id}: block ${i} type "${b.type}" is known`);
@@ -77,7 +88,7 @@ for (const c of plan.chapters) {
       const file = path.join(MOD, 'specimen', `${b.asset}.webp`);
       ok(fs.existsSync(file), `asset ${b.asset}.webp exists`);
     }
-    if (b.type === 'bars' && c.kind === 'market') ok(false, `chapter ${c.id}: channel numbers have no source link (made-up specimen)`, true);
+    if (b.type === 'bars' && c.kind === 'pricing') ok(false, `chapter ${c.id}: channel numbers have no source link (made-up specimen)`, true);
   });
 }
 ok(inOrder, 'chapters follow the spine order');

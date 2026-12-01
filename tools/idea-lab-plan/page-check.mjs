@@ -31,7 +31,7 @@ const ROUTE = '/portal/idea-lab-plan';
 const OUT = path.resolve(process.argv[2] || path.join(HERE, 'out', 'shots'));
 const THEMES = ['jade', 'coral', 'arcade'];
 const WIDTHS = [1440, 390];
-const CHAPTERS = ['idea', 'workflow', 'format', 'kit', 'data', 'privacy', 'skill', 'section', 'build', 'specimen'];
+const CHAPTERS = ['idea', 'workflow', 'format', 'reading', 'kit', 'data', 'privacy', 'skill', 'section', 'build', 'specimen'];
 fs.mkdirSync(OUT, { recursive: true });
 const PROMPT = fs.readFileSync(path.join(MOD, 'build-prompt.md'), 'utf8').replace(/\r\n/g, '\n');
 
@@ -66,7 +66,15 @@ async function open({ theme = 'jade', width = 1440, sub = '', motion = false, ex
 // 0 · the format's own rules on the shipped words
 {
   const { DECISIONS } = await import(new URL(`file:///${path.join(MOD, 'content.js').replace(/\\/g, '/')}`).href);
-  ok(DECISIONS.length === 6 && DECISIONS.every((d) => d.options.some((o) => o.id === d.rec)), 'six open decisions, each with a recommended default');
+  ok(DECISIONS.length === 9 && DECISIONS.every((d) => d.options.some((o) => o.id === d.rec)), 'nine open decisions, each with a recommended default');
+  const { splitStages } = await import(new URL(`file:///${path.join(MOD, 'stagePrompts.js').replace(/\\/g, '/')}`).href);
+  const { BUILD_STAGES, GLANCE, CHAPTERS: CH } = await import(new URL(`file:///${path.join(MOD, 'content.js').replace(/\\/g, '/')}`).href);
+  const st = splitStages(PROMPT);
+  ok(st.count === BUILD_STAGES.length && BUILD_STAGES.every((s) => st.promptFor(s.n)?.includes(`## This session: stage ${s.n} of ${st.count}`)), `build-prompt.md cuts into ${st.count} stage prompts, one per stage card`);
+  ok(GLANCE.every((g) => CH.some((c) => c.id === g.to)), 'every glance line links to a real chapter');
+  const { videoPrompt } = await import(new URL(`file:///${path.join(MOD, 'kit/nlm.js').replace(/\\/g, '/')}`).href);
+  const longest = Math.max(...[1, 2, 3].flatMap((tier) => ['personal', 'business'].map((kind) => videoPrompt({ title: 'A fairly long made-up plan title', kind, tier, stages: [1, 2, 3, 4, 5] }).length)));
+  ok(longest < 1000, `every video-overview prompt is under 1,000 characters (longest ${longest})`);
   const name = DECISIONS.find((d) => d.id === 'name');
   ok(name.options.length === 4 && name.options.some((o) => o.label === 'Idea Lab'), 'the name decision carries Idea Lab + 3 alternatives');
 }
@@ -137,7 +145,7 @@ for (const theme of THEMES) {
     ok(m.pairs.length === 0, `${tag}: never two text blocks in a row`, m.pairs.join(','));
     ok(m.firstNotPicture.length === 0, `${tag}: every chapter opens with a picture`, m.firstNotPicture.join(','));
     ok(m.callouts === 0, `${tag}: no left-border callout boxes`, m.callouts);
-    ok(m.decisions >= 8 && m.kit === 20, `${tag}: ${m.decisions} decision pickers, ${m.kit} kit samples`);
+    ok(m.decisions >= 11 && m.kit === 20, `${tag}: ${m.decisions} decision pickers, ${m.kit} kit samples`);
     ok(m.heroImg >= 2, `${tag}: the specimen's Cycles still loads (${m.heroImg} images)`);
     // chunked screenshots
     const CHUNK = 6000;
@@ -172,10 +180,14 @@ for (const theme of THEMES) {
   ok(after.checked[1] === 'true' && after.ring, 'a pick survives a reload and is ringed in pencil', after.checked.join(','));
   ok(after.note === 'try B for business ideas only', 'a note survives a reload');
   ok(after.ledger === '1', 'the ledger counts the pick', after.ledger);
-  await page.click('.ilp-prompt__copy');
+  await page.click('#build-prompt .ilp-prompt__copy');
   await sleep(300);
   const clip = (await page.evaluate(() => navigator.clipboard.readText())).replace(/\r\n/g, '\n'); // Windows writes CRLF
-  ok(clip.startsWith(PROMPT.trimEnd().slice(0, 200)) && clip.includes('Private bundle per plan (picked)') && clip.includes('try B for business ideas only'), 'Copy prompt = build-prompt.md + the picks and notes');
+  ok(clip.startsWith(PROMPT.trimEnd().slice(0, 200)) && clip.includes('## This session: stage 1 of 4') && clip.includes('Private bundle per plan (picked)') && clip.includes('try B for business ideas only'), 'Copy = stage 1 prompt (shared part + its section) + the picks and notes');
+  await page.evaluate(() => document.querySelectorAll('#build-prompt .ilp-stage__copy')[2].click());
+  await sleep(300);
+  const clip3 = (await page.evaluate(() => navigator.clipboard.readText())).replace(/\r\n/g, '\n');
+  ok(clip3.includes('## This session: stage 3 of 4') && clip3.includes('handover-idea-lab-stage-2.md') && !clip3.includes('## M0 ·'), 'a stage card copies only its own stage, pointing at the last handover');
   // Clear asks once before it clears
   await page.evaluate(() => [...document.querySelectorAll('.ilp-linkbtn')].find((b) => b.textContent.startsWith('Clear'))?.click());
   await sleep(100);
@@ -198,7 +210,24 @@ for (const theme of THEMES) {
   const n = await page.$$eval('.ilp-ch', (c) => c.length);
   await page.evaluate(() => document.querySelectorAll('#dec-storage .ilp-opt')[0].click());
   const picked = await page.$$eval('#dec-storage .ilp-opt[aria-checked="true"]', (b) => b.length);
-  ok(n === 9 && picked === 1, 'renders and picks (in memory) with storage blocked');
+  ok(n === 10 && picked === 1, 'renders and picks (in memory) with storage blocked', n);
+  await page.close();
+}
+
+// 2b · the top of a plan: glance links, the video-prompt dropdown
+{
+  const page = await open({ width: 1440, sub: 'reading' });
+  const drop = await page.evaluate(async () => {
+    const t = document.querySelector('#ch-reading .ilp-export__toggle');
+    t.click();
+    await new Promise((r) => setTimeout(r, 150));
+    return { open: t.getAttribute('aria-expanded'), text: document.querySelector('#ch-reading .ilp-export__text')?.textContent || '' };
+  });
+  ok(drop.open === 'true' && drop.text.includes('Proof') && drop.text.length < 1000, 'the video-prompt dropdown opens with the plan’s own prompt', drop.text.length);
+  await page.evaluate(() => [...document.querySelectorAll('#ch-reading .ilp-glance__to')].find((a) => a.textContent.includes('Potential'))?.click());
+  await sleep(1100);
+  const y = await page.$eval('#proof-potential', (el) => Math.round(el.getBoundingClientRect().top));
+  ok(y > -5 && y < 400, 'a glance line jumps to its chapter in the plan', y);
   await page.close();
 }
 

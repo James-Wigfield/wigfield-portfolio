@@ -9,6 +9,9 @@ import Timeline from './Timeline';
 import DayStrip from './DayStrip';
 import { Stamp } from './Status';
 import { Phone, Tablet } from './Device';
+import Glance from './Glance';
+import ExportBar from './ExportBar';
+import Stages from './Stages';
 
 /* ============================================================================
    KIT · PLAN RENDERER (prototype) — draws a plan from data alone.
@@ -70,8 +73,14 @@ function Locked({ text }) {
   );
 }
 
-function Block({ b, planId, assets, art }) {
+function Block({ b, plan, planId, assets, art }) {
   switch (b.type) {
+    case 'stages':
+      return (
+        <Fig bare>
+          <Stages stages={plan.stages || []} slug={plan.slug} showEditor={false} promptFor={() => null} />
+        </Fig>
+      );
     case 'text':
       return <Text>{b.text}</Text>;
     case 'render':
@@ -158,7 +167,7 @@ export default function PlanRenderer({ plan, assets, art, compact = true }) {
       <header className="ilp-plan__head">
         <div className="ilp-plan__titles">
           <Micro>
-            {plan.type} idea · plan {plan.slug}
+            {plan.kind} · tier {plan.tier} · {plan.type} idea · plan {plan.slug}
           </Micro>
           <h3 className="ilp-plan__title">{plan.title}</h3>
           <p className="ilp-plan__line">{plan.line}</p>
@@ -176,8 +185,16 @@ export default function PlanRenderer({ plan, assets, art, compact = true }) {
             ))}
             <span className="ilp-plan__tok">≈ {tokens}k tokens</span>
           </span>
+          <ExportBar plan={plan} />
         </div>
       </header>
+      {plan.glance && (
+        <Glance
+          items={plan.glance}
+          chapters={plan.chapters.map((c, i) => ({ id: c.id, n: String(i + 1).padStart(2, '0'), short: c.title }))}
+          idFor={(to) => `${plan.slug}-${to}`}
+        />
+      )}
       <div className="ilp-plan__sheets">
         {plan.chapters.map((c, i) => (
           <section key={c.id} className="ilp-sheet" data-span={c.span || 1} data-kind={c.kind} aria-labelledby={`${plan.slug}-${c.id}`}>
@@ -189,7 +206,7 @@ export default function PlanRenderer({ plan, assets, art, compact = true }) {
             <div className="ilp-sheet__body">
               {c.blocks.map((b, k) => (
                 <div key={k} className="ilp-sheet__block" data-half={HALF.has(b.type) || undefined}>
-                  <Block b={b} planId={plan.slug} assets={assets} art={art} />
+                  <Block b={b} plan={plan} planId={plan.slug} assets={assets} art={art} />
                 </div>
               ))}
             </div>

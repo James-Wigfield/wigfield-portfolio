@@ -12,10 +12,27 @@ export const PROOF = {
   slug: 'proof',
   title: 'Proof',
   line: 'Order tonight, collect it warm at seven: pre-orders for one neighbourhood bakery.',
-  type: 'business',
+  type: 'app',
+  kind: 'business',
+  tier: 2,
+  for: 'own',
   madeUp: true,
   status: 'draft',
   rev: 'A',
+  glance: [
+    { k: 'What', v: 'Regulars reserve tomorrow’s loaves tonight and collect them warm at seven. Mel bakes to the orders.', to: 'idea' },
+    { k: 'Verdict', v: 'Go after 2 spikes. About 5 sessions, including a paper trial week, and about $2 a month to run.', to: 'feasibility' },
+    { k: 'Looks', v: 'Two directions to pick from: a plain shop list, or tomorrow’s bake as a tray.', to: 'looks' },
+    { k: 'Works', v: 'A web app and a Worker over one orders table, with card checkout and ready emails.', to: 'works' },
+    { k: 'Potential', v: 'Its own small business: one bakery first; 50 bakeries at $29 is about $1,450 a month.', to: 'potential' },
+    { k: 'Build', v: 'Three stages: order and pay, the bake sheet, then emails and launch.', to: 'build' },
+    { k: 'For you', v: '2 decisions: the look, and when regulars pay.', to: 'decisions' },
+  ],
+  stages: [
+    { n: 1, title: 'Order and pay', len: '2 sessions', builds: ['Tomorrow’s list + the reserve flow', 'Hosted card checkout', 'Orders table behind a Worker'], done: 'A test order is paid for and shows on the list' },
+    { n: 2, title: 'Mel’s bake sheet', len: '1 session', builds: ['The 4 a.m. bake sheet on the tablet', 'Tomorrow’s menu editor', 'The 8 p.m. nightly close'], done: 'The sheet’s totals match the night’s orders' },
+    { n: 3, title: 'Emails + launch', len: '1 session', builds: ['“Your loaf is out” emails', 'Saved-to-home web app', 'A QR card for the counter'], done: 'A regular orders at night and collects at seven' },
+  ],
   revisions: [
     { rev: 'A', status: 'draft', by: 'editor', at: '2026-12-01', what: 'First draft from a four-minute voice note. Team: both scouts, architect, two designers, sceptic.' },
   ],
@@ -179,11 +196,29 @@ export const PROOF = {
       ],
     },
     {
+      id: 'potential',
+      kind: 'potential',
+      title: 'Potential',
+      by: 'research',
+      blocks: [
+        {
+          type: 'bars',
+          unit: 'aud',
+          rows: [
+            { label: 'Mel’s bakery', parts: [{ k: 'a month', v: 29, tone: 'green' }] },
+            { label: '10 bakeries', parts: [{ k: 'a month', v: 290, tone: 'green' }] },
+            { label: '50 bakeries', parts: [{ k: 'a month', v: 1450, tone: 'green' }] },
+          ],
+          legend: false,
+          note: 'A$ a month at the $29 plan (made up). Standalone: nothing existing to attach it to.',
+        },
+      ],
+    },
+    {
       id: 'market',
       kind: 'market',
-      title: 'Market, pricing and channels',
+      title: 'Competitors and market',
       by: 'research',
-      span: 2,
       blocks: [
         {
           type: 'map2x2',
@@ -197,6 +232,15 @@ export const PROOF = {
             { label: 'Proof', x: 0.8, y: 0.74, us: true },
           ],
         },
+      ],
+    },
+    {
+      id: 'pricing',
+      kind: 'pricing',
+      title: 'Pricing and channels',
+      by: 'research',
+      span: 2,
+      blocks: [
         {
           type: 'pricing',
           tiers: [
@@ -222,20 +266,10 @@ export const PROOF = {
     {
       id: 'build',
       kind: 'build',
-      title: 'The build path',
+      title: 'Build stages',
       by: 'architect',
-      blocks: [
-        {
-          type: 'timeline',
-          unit: 'session',
-          items: [
-            { id: 'S1', label: 'Paper week', len: 1, tone: 'amber', spike: true, check: true },
-            { id: 'M1', label: 'Order + pay', len: 2, tone: 'blue', check: true },
-            { id: 'M2', label: 'Bake sheet', len: 1, tone: 'blue' },
-            { id: 'M3', label: 'Ready emails', len: 1, tone: 'blue', check: true },
-          ],
-        },
-      ],
+      span: 2,
+      blocks: [{ type: 'stages' }],
     },
     {
       id: 'decisions',
@@ -260,10 +294,9 @@ export const PROOF = {
     {
       id: 'prompt',
       kind: 'prompt',
-      title: 'The build prompt',
+      title: 'Stage prompts',
       by: 'editor',
-      span: 2,
-      blocks: [{ type: 'locked', text: 'Written when you approve the plan, from the options you picked. Until then there is nothing to build from.' }],
+      blocks: [{ type: 'locked', text: 'One per stage, written when you approve the plan, from the options you picked. Until then there is nothing to build from.' }],
     },
   ],
 };

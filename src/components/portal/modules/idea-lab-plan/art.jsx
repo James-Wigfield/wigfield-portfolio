@@ -48,7 +48,111 @@ const phoneShape = (x, y, s = 1) => (
   </g>
 );
 
+// a stack of sheets: a stage prompt, a PDF page
+const Page = ({ x, y, w = 30, h = 40, tone, lines = 3, b = 'pop' }) => (
+  <g transform={`translate(${x},${y})`}>
+    <g data-b={b}>
+      <rect width={w} height={h} rx="1.5" className="ilp-a-sheet" data-tone={tone} />
+      <path d={Array.from({ length: lines }, (_, i) => `M5 ${8 + i * 7}h${w - 10 - (i % 2) * 6}`).join('')} className="ilp-a-hair" />
+    </g>
+  </g>
+);
+
 const ART = {
+  /* when the kind or tier isn't said */
+  'def-fixed': (
+    <g>
+      <g data-b="pop">
+        <rect x="46" y="22" width="108" height="50" rx="2" className="ilp-a-sheet" />
+        <text x="100" y="44" textAnchor="middle" className="ilp-a-code">personal</text>
+        <text x="100" y="60" textAnchor="middle" className="ilp-a-code">tier 2</text>
+      </g>
+      <text x="100" y="98" textAnchor="middle" className="ilp-a-cap">unless you say otherwise</text>
+    </g>
+  ),
+  'def-ask': (
+    <g>
+      <g data-b="pop">
+        <rect x="30" y="24" width="64" height="40" rx="2" className="ilp-a-sheet" />
+        <text x="62" y="49" textAnchor="middle" className="ilp-a-code">kind?</text>
+      </g>
+      <g data-b="pop">
+        <rect x="106" y="24" width="64" height="40" rx="2" className="ilp-a-sheet" />
+        <text x="138" y="49" textAnchor="middle" className="ilp-a-code">tier?</text>
+      </g>
+      <text x="100" y="98" textAnchor="middle" className="ilp-a-cap">one question, every time</text>
+    </g>
+  ),
+  'def-guess': (
+    <g>
+      <g data-b="pop">
+        <rect x="22" y="26" width="70" height="36" rx="2" className="ilp-a-sheet" />
+        <path d="M30 38h50M30 46h38M30 54h46" className="ilp-a-hair" />
+      </g>
+      <Arrow d="M96 44 H118" />
+      <g data-b="pop">
+        <rect x="124" y="26" width="56" height="36" rx="2" className="ilp-a-sheet" data-tone="later" />
+        <text x="152" y="49" textAnchor="middle" className="ilp-a-code">B · 3 ?</text>
+      </g>
+      <text x="100" y="98" textAnchor="middle" className="ilp-a-cap">read from the words</text>
+    </g>
+  ),
+  /* what goes in the PDF */
+  'pdf-picked': (
+    <g>
+      <Page x={44} y={18} lines={4} />
+      <Page x={84} y={18} lines={2} />
+      <g data-b="pop">
+        <circle cx="114" cy="56" r="7" className="ilp-a-solid" data-tone="pencil" />
+      </g>
+      <Page x={124} y={18} lines={3} />
+      <text x="100" y="98" textAnchor="middle" className="ilp-a-cap">only what you picked</text>
+    </g>
+  ),
+  'pdf-all': (
+    <g>
+      {[0, 1, 2, 3, 4].map((i) => (
+        <Page key={i} x={22 + i * 32} y={18 + (i % 2) * 4} lines={3} />
+      ))}
+      <text x="100" y="98" textAnchor="middle" className="ilp-a-cap">every option, every road</text>
+    </g>
+  ),
+  'pdf-brief': (
+    <g>
+      <Page x={64} y={18} lines={5} />
+      <Page x={104} y={18} lines={2} />
+      <text x="100" y="98" textAnchor="middle" className="ilp-a-cap">two or three pages</text>
+    </g>
+  ),
+  /* how big a stage is */
+  'stage-big': (
+    <g>
+      {[0, 1, 2].map((i) => (
+        <g key={i}>
+          <Page x={24 + i * 56} y={22} w={40} h={46} lines={4} />
+          {i < 2 && <Arrow d={`M${68 + i * 56} 45 H${76 + i * 56}`} />}
+        </g>
+      ))}
+      <text x="100" y="98" textAnchor="middle" className="ilp-a-cap">3–5 sessions, a handover each</text>
+    </g>
+  ),
+  'stage-one': (
+    <g>
+      <g data-b="pop">
+        <rect x="70" y="8" width="60" height="72" rx="1.5" className="ilp-a-sheet" />
+        <path d="M78 18h40M78 26h34M78 34h44M78 42h30M78 50h44M78 58h36M78 66h40" className="ilp-a-hair" />
+      </g>
+      <text x="100" y="98" textAnchor="middle" className="ilp-a-cap">one long session</text>
+    </g>
+  ),
+  'stage-small': (
+    <g>
+      {Array.from({ length: 8 }, (_, i) => (
+        <Page key={i} x={18 + i * 21} y={30} w={16} h={22} lines={1} />
+      ))}
+      <text x="100" y="98" textAnchor="middle" className="ilp-a-cap">a prompt per milestone</text>
+    </g>
+  ),
   'renders-type': (
     <g>
       <g transform="translate(20,26)">
