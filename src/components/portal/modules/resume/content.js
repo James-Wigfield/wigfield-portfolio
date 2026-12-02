@@ -126,11 +126,11 @@ const V2 = {
   tab: 'Version 2',
   short: 'Current · Nov 2026',
   label: 'Version 2 · current',
-  updated: '2026-11-20',
-  updatedText: '20 November 2026',
+  updated: '2026-12-02',
+  updatedText: '2 December 2026',
   pdfName: 'James Wigfield - CV (Nov 2026)',
   about:
-    "Current CV, written for the directors' CVs the insurers asked for in the Portara technology liability application. Every line is sourced and was checked by an independent reader; highlighted text still needs confirming before it is sent.",
+    "Current CV, written for the directors' CVs the insurers asked for in the Portara technology liability application. Every line is sourced, was checked by an independent reader, and was confirmed by James on 2 December 2026.",
   person: {
     name: 'James Wigfield',
     contact: ['Perth, Western Australia', 'james@portara.com.au', '0455 887 910', 'linkedin.com/in/james-wigfield-66381737a'],
@@ -146,7 +146,7 @@ const V2 = {
           when: 'July 2026 - present',
           role: 'Co-founder and Director',
           lines: [
-            'Perth company, registered on {{confirm: 15 July 2026}}, with two working directors (James Wigfield and Justin Steyn). Each client portal runs as its own Cloudflare Worker (a separate serverless application) with its own schema in one Supabase PostgreSQL database hosted in Sydney.',
+            'Perth company, registered on 15 July 2026, with two working directors (James Wigfield and Justin Steyn). Each client portal runs as its own Cloudflare Worker (a separate serverless application) with its own schema in one Supabase PostgreSQL database hosted in Sydney.',
           ],
           bullets: [
             'Lead client discovery, portal solution design, pricing and client agreements. Four clients have signed prototype agreements since August 2026, and the first pilot agreement was signed in November 2026.',
@@ -165,7 +165,7 @@ const V2 = {
         },
         {
           org: 'Rockingham Kwinana Mobility (RKMRS), Rockingham',
-          when: 'February 2024 - {{confirm: February 2026}}',
+          when: 'February 2024 - February 2026',
           role: 'IT Manager',
           lines: ['Mobility equipment servicing and repair business (scooters, wheelchairs, beds and other aids). Now a Portara pilot client.'],
           bullets: [
@@ -176,7 +176,7 @@ const V2 = {
         },
         {
           org: 'GoFlo Solutions',
-          when: '{{confirm: August 2025}} - {{confirm: July 2026}}',
+          when: 'August 2025 - July 2026',
           role: 'Co-founder',
           bullets: [
             'Co-founded a small AI and workflow automation business. Scoped automation work for small-business clients and built prototypes, including a proposal-document auto-fill.',
@@ -217,12 +217,12 @@ const V2 = {
       entries: [
         {
           org: 'University of Western Australia',
-          when: '{{confirm: February 2022}} - completing {{confirm: end of 2026}}',
+          when: 'February 2022 - completing end of 2026',
           role: 'Bachelor of Advanced Computer Science (Honours), Major in Artificial Intelligence',
           bullets: [
             'Honours research (2026), AI for medical imaging: "Do Mamba Blocks Earn Their Place? A Hybrid CNN-Mamba Network for Whole-Body PSMA PET/CT Lesion Segmentation", a deep-learning model that outlines prostate cancer lesions in PET/CT scans. Supervised by Dr Jake Kendrick and Dr Mubashar Hassan.',
-            'Units in 2026 include Machine Learning, Deep Learning, and Artificial Intelligence and Adaptive Systems. Earlier units include {{confirm: Natural Language Processing, Computer Vision and Professional Computing}}.',
-            'GPA {{confirm: 5.0}} / 7.0.',
+            'Units in 2026 include Machine Learning, Deep Learning, and Artificial Intelligence and Adaptive Systems. Earlier units include Natural Language Processing, Computer Vision and Professional Computing.',
+            'GPA 5.0 / 7.0.',
           ],
         },
         {
@@ -245,12 +245,12 @@ const V2 = {
         { k: 'Software', v: 'JavaScript, TypeScript, React, Python, SQL, HTML and CSS.' },
         { k: 'Platforms', v: 'Cloudflare Workers and Durable Objects (serverless hosting), Supabase (managed PostgreSQL), Git and GitHub.' },
         { k: 'AI and ML', v: 'PyTorch, TensorFlow and Keras; LLM agents and MCP servers (tool connections for AI models).' },
-        { k: 'Automation', v: 'Jotform, {{confirm: SharePoint, Power Automate, n8n and Google Apps Script}}.' },
+        { k: 'Automation', v: 'Jotform, SharePoint, Power Automate, n8n and Google Apps Script.' },
       ],
     },
   ],
   notes: [
-    'Resolve every highlighted item before this goes to the broker. The highlight prints, so an unconfirmed line cannot go out looking final.',
+    'Every highlighted item was confirmed by James on 2 December 2026. Mark any new unconfirmed fact with {{confirm: ...}}: the highlight prints, so it cannot go out looking final.',
     "Keep this CV and Portara's business plan in step: the plan's director profile leaves out SafeStyle and lists the RKMRS role as possibly continuing.",
     "Sources: the Google Doc resume (Jan 2026), Portara's repo, git history and business plan, the UWA research proposal and dissertation, the Leeds transcript, Gmail and Notion. Each line was checked by an independent reader.",
     'Left out of this version for lack of evidence: the NLP sentiment (VSAE) project, Java and Swift, the Udemy course. Also left out: commit counts and contract version numbers.',
