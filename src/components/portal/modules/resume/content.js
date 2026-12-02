@@ -156,9 +156,12 @@ const V2 = {
         },
         {
           org: 'SafeStyle, Perth',
-          when: 'February 2026 - {{confirm: present}}',
-          role: 'Junior Software Developer',
-          bullets: ['Build and maintain production software as part of a commercial engineering team.'],
+          when: 'February 2026 - present',
+          role: 'Software Developer',
+          bullets: [
+            'Lead developer of a prescription safety eyewear contract system linking employers, staff, optometrists, NetSuite and the lens lab.',
+            'Built NetSuite integrations, two customer websites, an in-house e-signature tool and Claude MCP tools for the team.',
+          ],
         },
         {
           org: 'Rockingham Kwinana Mobility (RKMRS), Rockingham',
