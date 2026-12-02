@@ -7,7 +7,8 @@
    Checks: v1 + v2 render in jade / coral / arcade at 1440 and 390 with no
    horizontal page scroll; the switch changes the URL and the document; the
    Export PDF print path (print media + the module's @page) gives an A4 PDF
-   with no portal chrome, v2 on at most 2 pages; no entry split across a page
+   with no portal chrome, both versions on exactly 1 page ("Fit to one page",
+   the default) and v2 on at most 2 with the switch off; no entry split across a page
    break; no em-dash in the module's source; zero console errors or warnings.
    Screenshots + both PDFs land in outDir (default: <temp>/rsm-out).
    ========================================================================== */
@@ -114,7 +115,16 @@ for (const sub of ['', 'v1']) {
   const box = bytes.match(/\/MediaBox\s*\[\s*0\s+0\s+([\d.]+)\s+([\d.]+)/);
   const a4 = box && Math.abs(+box[1] - 595.92) < 2 && Math.abs(+box[2] - 842.88) < 2;
   ok(a4, `${name} PDF: A4 (${box ? `${box[1]} x ${box[2]} pt` : 'no MediaBox'})`);
-  ok(name === 'v1' ? pages >= 1 && pages <= 2 : pages <= 2, `${name} PDF: ${pages} page(s)${name === 'v2' ? ' (target 2)' : ''}`);
+  const fitText = await page.$eval('.rsm-fitopt small', (e) => e.textContent);
+  ok(pages === 1, `${name} PDF: ${pages} page(s) with Fit to one page (${fitText})`);
+  // switch off: natural size, the old two-page limit
+  await page.emulateMediaType('screen');
+  await page.click('.rsm-fitopt input');
+  await page.emulateMediaType('print');
+  const natural = await page.pdf({ preferCSSPageSize: true, printBackground: true });
+  const nPages = (Buffer.from(natural).toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
+  ok(nPages >= 1 && nPages <= 2, `${name} PDF, fit off: ${nPages} page(s)`);
+  await page.$eval('.rsm-fitopt input', (i) => i.click()); // leave the stored preference on
   await page.close();
 }
 

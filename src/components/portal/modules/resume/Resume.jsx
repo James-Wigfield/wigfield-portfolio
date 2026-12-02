@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { usePortalRoute } from '../../portalRoute';
 import Icon from '../../icons';
 import { VERSIONS, DEFAULT_VERSION } from './content';
@@ -25,6 +25,12 @@ import './resume.css';
    body, 13pt section heads over a grey rule, 10mm margins), on white paper
    whatever the portal theme. No footer and no page numbers, like the doc.
    No em-dashes anywhere in this module.
+
+   One page: with "Fit to one page" on, a hidden copy of the paper is laid
+   out at the print width (190mm) and the paper is shrunk just enough to fit
+   one A4 page: first the gaps tighten (.is-compact), then the body zooms
+   (--rsm-fit, a binary search). The preview shows the same zoom as the PDF,
+   and the toolbar prints the resulting body size so tiny text is visible.
    ========================================================================== */
 
 const FONT_HREF = 'https://fonts.googleapis.com/css2?family=Lexend+Deca:wght@300;400;500&display=swap';
@@ -33,6 +39,54 @@ const PAGE_CSS = `
 @media print {
   @page { size: A4 portrait; margin: 28.3pt; }
 }`;
+
+// A4 content box at the 28.3pt margins, in CSS px (96 per inch).
+const PX_PER_MM = 96 / 25.4;
+const PAGE_W = 210 * PX_PER_MM - 2 * (28.3 * 96) / 72;
+const PAGE_H = (297 * PX_PER_MM - 2 * (28.3 * 96) / 72) * 0.985; // a hair of slack for rounding
+const BODY_PT = 10;
+const MIN_FIT = 0.6;
+const FIT_KEY = 'rsm:fitOnePage';
+
+function readFitPref() {
+  try {
+    return localStorage.getItem(FIT_KEY) !== 'off';
+  } catch {
+    return true;
+  }
+}
+
+// Lay a copy of the paper out at the print width and find the largest zoom
+// (and whether the gaps must tighten) that keeps it on one page.
+function measureFit(doc) {
+  const probe = doc.cloneNode(true);
+  probe.classList.add('rsm-doc--measure');
+  probe.removeAttribute('aria-label');
+  probe.style.width = `${PAGE_W}px`;
+  doc.parentNode.appendChild(probe);
+  const body = probe.querySelector('.rsm-fit');
+  const tall = (zoom, compact) => {
+    probe.classList.toggle('is-compact', compact);
+    body.style.setProperty('--rsm-fit', String(zoom));
+    return body.getBoundingClientRect().height;
+  };
+  let out = { zoom: 1, compact: false };
+  if (tall(1, false) > PAGE_H) {
+    if (tall(1, true) <= PAGE_H) out = { zoom: 1, compact: true };
+    else {
+      let lo = MIN_FIT;
+      let hi = 1;
+      for (let i = 0; i < 12; i += 1) {
+        const mid = (lo + hi) / 2;
+        if (tall(mid, true) <= PAGE_H) lo = mid;
+        else hi = mid;
+      }
+      out = { zoom: Math.floor(lo * 1000) / 1000, compact: true };
+    }
+  }
+  probe.remove();
+  return out;
+}
 
 // "{{confirm: what}}" inside any string marks a fact James still has to
 // confirm. It renders as a highlighted placeholder, on screen and in print,
@@ -123,9 +177,11 @@ function Section({ s }) {
   );
 }
 
-function Document({ v }) {
+function Document({ v, fit, docRef }) {
+  const cls = `rsm-doc${fit.compact ? ' is-compact' : ''}`;
   return (
-    <article className="rsm-doc" aria-label={`${v.person.name} resume, ${v.tab}`}>
+    <article ref={docRef} className={cls} aria-label={`${v.person.name} resume, ${v.tab}`}>
+      <div className="rsm-fit" style={{ '--rsm-fit': fit.zoom }}>
       <header>
         <h1 className="rsm-name">{v.person.name}</h1>
         <p className="rsm-contact">
@@ -149,6 +205,7 @@ function Document({ v }) {
       {v.sections.map((s) => (
         <Section s={s} key={s.title} />
       ))}
+      </div>
     </article>
   );
 }
@@ -159,6 +216,34 @@ export default function Resume() {
   const v = VERSIONS.find((x) => x.id === head) || VERSIONS.find((x) => x.id === DEFAULT_VERSION);
   const [busy, setBusy] = useState(false);
   const tbc = countConfirms(v);
+  const docRef = useRef(null);
+  const [onePage, setOnePage] = useState(readFitPref);
+  const [fitNeed, setFitNeed] = useState({ zoom: 1, compact: false });
+  const fit = onePage ? fitNeed : { zoom: 1, compact: false };
+
+  const toggleOnePage = () => {
+    setOnePage((on) => {
+      try {
+        localStorage.setItem(FIT_KEY, on ? 'off' : 'on');
+      } catch {
+        /* private mode: the switch still works for this visit */
+      }
+      return !on;
+    });
+  };
+
+  // Measure what one page needs, now and again once the web font lands.
+  useLayoutEffect(() => {
+    let live = true;
+    const run = () => {
+      if (live && docRef.current) setFitNeed(measureFit(docRef.current));
+    };
+    run();
+    document.fonts.ready.then(run);
+    return () => {
+      live = false;
+    };
+  }, [v]);
 
   // The paper's font (Lexend Deca, as in the Google Doc)
   // and the @page box, for as long as the resume is on screen.
@@ -229,6 +314,21 @@ export default function Resume() {
               </span>
             ) : null}
           </div>
+          <label className="rsm-fitopt">
+            <input type="checkbox" checked={onePage} onChange={toggleOnePage} />
+            <span>
+              <b>Fit to one page</b>
+              <small>
+                {!onePage
+                  ? 'off, natural size'
+                  : fitNeed.zoom === 1
+                    ? fitNeed.compact
+                      ? 'fits with tighter gaps'
+                      : 'fits as is'
+                    : `body text ${(BODY_PT * fitNeed.zoom).toFixed(1)}pt${fitNeed.zoom < 0.85 ? ', small: trim a line or two' : ''}`}
+              </small>
+            </span>
+          </label>
           <button type="button" className="rsm-export" onClick={exportPdf} disabled={busy}>
             <Icon name="printer" size={16} />
             Export PDF
@@ -241,7 +341,7 @@ export default function Resume() {
       </header>
 
       <div className="rsm-stage">
-        <Document v={v} />
+        <Document v={v} fit={fit} docRef={docRef} />
       </div>
 
       {v.notes?.length ? (
