@@ -714,7 +714,8 @@ export class RoomViewer {
         const p = photos.find((x) => x.photo === cam.photo);
         return p?.width && p?.height ? p.width / p.height : cam.aspect ?? 0.75;
       };
-      const depth = Math.min(1.6, Math.max(0.3, size.length() * 0.045));
+      // a still life (< 2 m across) gets small glyphs: 30 cm pyramids would bury a meal
+      const depth = Math.min(1.6, Math.max(size.length() < 2 ? 0.06 : 0.3, size.length() * 0.045));
       this.glyphs = buildCameraGlyphs(scene.cameras, aspectOf, depth);
       this.extras.add(this.glyphs.group);
       this.buildCamTags(scene.cameras);
