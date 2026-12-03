@@ -9,7 +9,7 @@ import { mediaOf } from '../../lib/api.js';
 import { clearFlash, peekFlash } from '../../lib/flash.js';
 import { paths } from '../../routes.js';
 import { usePlaceTitle } from '../../lib/places.js';
-import { personName } from '../../lib/spots.js';
+import { isStillLife, personName } from '../../lib/spots.js';
 import { useViewerState } from '../../viewer/useViewer.js';
 import { FurnishedToggle, ModeToggle, PlanToggle } from '../../viewer/ViewerControls.jsx';
 import PhotoStrip from './PhotoStrip.jsx';
@@ -19,6 +19,8 @@ import SharePanel from '../../shell/SharePanel.jsx';
 const ArEntry = lazy(() => import('../../ar/ArEntry.jsx'));
 // "Walk in" + who's in the room now (its own small chunk; the walk page itself is another).
 const WalkEntry = lazy(() => import('../../walk/WalkEntry.jsx'));
+// a still life's only AR option (one array, so ArEntry's effects don't re-run every render)
+const LIFE_ONLY = ['life'];
 
 function statusLine(spot, stage) {
   const lines = COPY.spot.lines;
@@ -91,11 +93,16 @@ export default function SpotPanel({ spot, stage, photos, viewer, activePhoto, on
         </section>
       )}
 
-      {/* a landscape diorama is kilometres across: no AR; a live one (site.terrain.live) can be walked */}
+      {/* a landscape diorama is kilometres across: no AR; a live one (site.terrain.live) can be walked.
+          A still life (a meal) is a few cm tall: no walk-in, AR at life size only (on your real table). */}
       {stage === 'model' && (!spot.scene?.site?.terrain || spot.scene.site.terrain.live) && (
         <Suspense fallback={null}>
-          <WalkEntry key={`walk-${spot.id}`} spot={spot} dive={viewer && !spot.scene?.site?.terrain ? () => viewer.diveIn() : null} />
-          {!spot.scene?.site?.terrain && <ArEntry key={spot.id} spot={spot} viewer={viewer} startOpen={arOpen} />}
+          {!isStillLife(spot.scene) && (
+            <WalkEntry key={`walk-${spot.id}`} spot={spot} dive={viewer && !spot.scene?.site?.terrain ? () => viewer.diveIn() : null} />
+          )}
+          {!spot.scene?.site?.terrain && (
+            <ArEntry key={spot.id} spot={spot} viewer={viewer} startOpen={arOpen} scales={isStillLife(spot.scene) ? LIFE_ONLY : undefined} />
+          )}
         </Suspense>
       )}
 

@@ -63,6 +63,9 @@ def parse():
     p.add_argument("--blend", required=True)
     p.add_argument("--out", required=True)
     p.add_argument("--atlas", type=int, default=2048)
+    p.add_argument("--density", type=float, default=0.0,
+                   help="texels per metre for weight-1 faces (default TARGET_DENSITY, 110: a room). A still life of "
+                        "small things needs ~3000, so a 12 cm bun gets ~350 texels across")
     p.add_argument("--samples", type=int, default=256)
     p.add_argument("--hero-samples", type=int, default=0, help="defaults to --samples")
     p.add_argument("--no-hero", action="store_true")
@@ -785,7 +788,8 @@ def main():
     # (assigned per mesh, so one large building can spread over two atlases; its joined node then simply
     # carries one baked material per atlas)
     area_by_mesh = {o.name: ISLAND_STATS.get(o.name, (0, 0, 0.0))[2] for o in meshes}
-    capacity = (args.atlas / TARGET_DENSITY) ** 2 * PACK_EFF
+    density = args.density or TARGET_DENSITY
+    capacity = (args.atlas / density) ** 2 * PACK_EFF
     if weighted / capacity > MAX_ATLASES:
         capacity = weighted / MAX_ATLASES * 1.02
     bins: list = []

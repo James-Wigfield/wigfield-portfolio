@@ -21,6 +21,7 @@ import { arKind, isTouchDevice } from './support.js';
 import './ar.css';
 
 const SCALES = ['tabletop', 'life'];
+// a still life (lib/spots.js isStillLife) passes ['life']: a 1:20 meal would be 3 cm across
 
 const CubeIcon = () => (
   <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
@@ -32,7 +33,7 @@ function tileImage(spot) {
   return (mediaNamed(spot, 'render', 'marker') || mediaNamed(spot, 'render', 'hero') || mediaOf(spot, 'thumb')[0])?.url || '';
 }
 
-export default function ArEntry({ spot, viewer, startOpen = false }) {
+export default function ArEntry({ spot, viewer, startOpen = false, scales = SCALES }) {
   const c = COPY.ar;
   const [kind, setKind] = useState(null);
   const [open, setOpen] = useState(startOpen);
@@ -64,8 +65,8 @@ export default function ArEntry({ spot, viewer, startOpen = false }) {
       </button>
       {open && (
         <div className="mr-ar__panel" id={panelId} data-mr="ar-panel">
-          {kind === 'quicklook' && <QuickLook spot={spot} viewer={viewer} ready={ready} />}
-          {kind === 'webxr' && <WebXr spot={spot} viewer={viewer} ready={ready} />}
+          {kind === 'quicklook' && <QuickLook spot={spot} viewer={viewer} ready={ready} scales={scales} />}
+          {kind === 'webxr' && <WebXr spot={spot} viewer={viewer} ready={ready} scales={scales} />}
           {kind === 'none' && (isTouchDevice() ? <p className="mr-msg" data-mr="ar-none">{c.noAr}</p> : <QrCode spot={spot} />)}
         </div>
       )}
@@ -73,19 +74,20 @@ export default function ArEntry({ spot, viewer, startOpen = false }) {
   );
 }
 
-function OptionText({ scale }) {
+function OptionText({ scale, only }) {
   const c = COPY.ar;
+  // the only option (a still life): "on your table, at its real size"
   return (
     <span className="mr-ar__text">
       <span className="mr-ar__name">{scale === 'life' ? c.life : c.tabletop}</span>
-      <span className="mr-ar__hint">{scale === 'life' ? c.lifeHint : c.tabletopHint}</span>
+      <span className="mr-ar__hint">{scale === 'life' ? (only ? c.lifeStillHint : c.lifeHint) : c.tabletopHint}</span>
     </span>
   );
 }
 
 /* ── iPhone: AR Quick Look ───────────────────────────────────────────────── */
 
-function QuickLook({ spot, viewer, ready }) {
+function QuickLook({ spot, viewer, ready, scales }) {
   const c = COPY.ar;
   const [urls, setUrls] = useState({}); // scale → blob url (with the Quick Look fragment)
   const [failed, setFailed] = useState(false);
@@ -98,7 +100,7 @@ function QuickLook({ spot, viewer, ready }) {
     (async () => {
       try {
         const { usdzUrl } = await import('./usdz.js');
-        for (const scale of SCALES) {
+        for (const scale of scales) {
           const url = await usdzUrl(viewer, spot, scale);
           if (!alive) return;
           const href = `${url}#allowsContentScaling=${scale === 'life' ? 0 : 1}`;
@@ -116,14 +118,14 @@ function QuickLook({ spot, viewer, ready }) {
     return () => {
       alive = false;
     };
-  }, [ready, viewer, spot]);
+  }, [ready, viewer, spot, scales]);
 
   const img = tileImage(spot);
-  const busy = ready && !failed && SCALES.some((s) => !urls[s]);
+  const busy = ready && !failed && scales.some((s) => !urls[s]);
   return (
     <>
       <ul className="mr-ar__options">
-        {SCALES.map((scale) => (
+        {scales.map((scale) => (
           <li key={scale} className="mr-ar__option" data-ready={urls[scale] ? '1' : '0'}>
             <a
               ref={(el) => {
@@ -145,7 +147,7 @@ function QuickLook({ spot, viewer, ready }) {
               <img src={img} alt="" width="64" height="64" />
             </a>
             <button type="button" className="mr-ar__label" onClick={() => anchors.current[scale]?.click()} tabIndex={-1} aria-hidden="true">
-              <OptionText scale={scale} />
+              <OptionText scale={scale} only={scales.length === 1} />
             </button>
           </li>
         ))}
@@ -167,7 +169,7 @@ function QuickLook({ spot, viewer, ready }) {
 
 /* ── Android: WebXR inside the viewer ────────────────────────────────────── */
 
-function WebXr({ viewer, ready }) {
+function WebXr({ viewer, ready, scales }) {
   const c = COPY.ar;
   const overlayRef = useRef(null);
   const barRef = useRef(null);
@@ -234,10 +236,10 @@ function WebXr({ viewer, ready }) {
   return (
     <>
       <ul className="mr-ar__options">
-        {SCALES.map((scale) => (
+        {scales.map((scale) => (
           <li key={scale} className="mr-ar__option">
             <button type="button" className="mr-ar__label mr-ar__label--btn" disabled={!ready || Boolean(session)} onClick={() => start(scale)} data-mr="ar-start" data-scale={scale}>
-              <OptionText scale={scale} />
+              <OptionText scale={scale} only={scales.length === 1} />
             </button>
           </li>
         ))}

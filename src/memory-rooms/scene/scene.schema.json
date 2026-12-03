@@ -253,12 +253,15 @@
           "required": ["finish", "size"],
           "additionalProperties": false,
           "properties": {
-            "finish": { "enum": ["asphalt", "grass", "sand", "snow", "paving", "concrete", "gravel", "dirt"] },
+            "finish": {
+              "enum": ["asphalt", "grass", "sand", "snow", "paving", "concrete", "gravel", "dirt", "none"],
+              "description": "none = a still life (2026-12-03): small things with no plate under them (a meal, a gift). The builder makes only an invisible shadow catcher for the bake + hero; the GLB has no ground, so AR at life size stands them on your real table. size may then be as small as 0.2 m."
+            },
             "size": {
               "type": "array",
               "prefixItems": [
-                { "type": "number", "minimum": 2, "maximum": 400 },
-                { "type": "number", "minimum": 2, "maximum": 400 }
+                { "type": "number", "minimum": 0.2, "maximum": 400 },
+                { "type": "number", "minimum": 0.2, "maximum": 400 }
               ],
               "minItems": 2,
               "maxItems": 2,

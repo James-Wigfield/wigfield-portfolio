@@ -12,6 +12,10 @@ export function heroOf(spot) {
 }
 
 /** The baked room GLB the viewer shows (model/room), never its small map copy (model/map). */
+/** A still life (site.ground.finish "none", 2026-12-03): small things with no plate (a meal on a table). No walk-in;
+    AR only at life size, so they stand on the real table in front of you. */
+export const isStillLife = (scene) => scene?.site?.ground?.finish === 'none';
+
 export function roomModelOf(spot) {
   return mediaNamed(spot, 'model', 'room') || mediaOf(spot, 'model').find((m) => m.name !== 'map' && m.name !== 'empty') || null;
 }

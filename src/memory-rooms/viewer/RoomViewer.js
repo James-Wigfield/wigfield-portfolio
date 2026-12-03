@@ -697,10 +697,11 @@ export class RoomViewer {
       centre = [this.centre.x, this.centre.z];
       foot = { min: [this.bounds.min.x, this.bounds.min.z], max: [this.bounds.max.x, this.bounds.max.z] };
     }
-    // a 0.5 m grid with 1 m lines under a room; coarser under a big site or a building
+    // a 0.5 m grid with 1 m lines under a room; coarser under a big site or a building; 5 cm (10 cm lines) under a
+    // still life (a meal on a table)
     const span = Math.max(size.x, size.z);
-    const cell = span > 1000 ? 50 : span > 40 ? 2 : span > 18 ? 1 : 0.25;
-    this.ground = buildDraftingGround({ radius, centre, box: foot, cell, major: cell >= 1 ? 5 : 4, shadow: exterior ? 0.6 : 1 });
+    const cell = span > 1000 ? 50 : span > 40 ? 2 : span > 18 ? 1 : span < 1.5 ? 0.05 : 0.25;
+    this.ground = buildDraftingGround({ radius, centre, box: foot, cell, major: cell >= 1 ? 5 : cell < 0.1 ? 2 : 4, shadow: exterior ? 0.6 : 1 });
     // a landscape stands on the table: the table is at the diorama's base, not at sea level
     if (terrain) this.ground.position.y = terrain.heights[0];
     // a live landscape has its own sea and sky out to the horizon: no table
@@ -833,7 +834,7 @@ export class RoomViewer {
         y1 = Math.max(y1, p.dot(up) / z);
       }
       target.addScaledVector(right, ((x0 + x1) / 2) * dist).addScaledVector(up, ((y0 + y1) / 2) * dist);
-      target.y = Math.max(target.y, box.min.y + 0.2);
+      target.y = Math.max(target.y, box.min.y + Math.min(0.2, size.y * 0.5)); // a still life is ~30 cm tall
     }
     // aim a little low so the room sits in the middle of the usable band
     target.addScaledVector(up, -ndcMid * Math.tan(vf / 2) * dist);

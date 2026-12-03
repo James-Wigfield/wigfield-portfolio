@@ -392,10 +392,33 @@ def _rounded_rect(w, d, r, seg=6):
     return pts
 
 
+def build_still_life_catcher(w, d, color=None):
+    """finish "none" (a still life): no plate in the GLB. A wide plain table top in its own `bake_only` collection
+    (never under `room`, so never UV'd, baked or exported; bake_export deletes it before the glTF export) gives the
+    bake its contact shadows + warm bounce, and as a Cycles shadow catcher the hero shows only the shadows on a
+    transparent film. Returns the catcher object."""
+    import bpy
+
+    coll = bpy.data.collections.get("bake_only")
+    if coll is None:
+        coll = bpy.data.collections.new("bake_only")
+        bpy.context.scene.collection.children.link(coll)
+    R = max(1.5, 4.0 * max(w, d))
+    mb = MB()
+    mat = materials.get("plaster", color or "#f1eee8")
+    mb.poly([(-R, -R, 0.0), (R, -R, 0.0), (R, R, 0.0), (-R, R, 0.0)], mat, (0, 0, 1))
+    ob = mb.obj("still_life_catcher", coll, uv=False)
+    ob.is_shadow_catcher = True
+    return ob
+
+
 def build_site(scene: dict, coll) -> dict:
     g = scene["site"]["ground"]
     w, d = float(g["size"][0]), float(g["size"][1])
     finish = g.get("finish", "paving")
+    if finish == "none":
+        build_still_life_catcher(w, d, g.get("color"))
+        return {"ground": None, "W": w, "D": d, "still_life": True, "bounds": ((-w / 2, -d / 2, 0.0), (w / 2, d / 2, 0.0))}
     gm = ground_mat(finish, g.get("color"))
     pm = materials.get("stone", "#5a5048")
     r = max(0.25, min(1.2, min(w, d) * 0.035))

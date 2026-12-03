@@ -565,3 +565,27 @@ Spot `3922493f-…`, room `library-hallway`; work notes in its `layout.md`.
    holds the frame cap; a real phone GPU is not measured.
 241. **A new version of a spot hides the old one when it goes live** (James, 2026-11-26): v1 Point Peron is hidden,
    not deleted, once v2 is live.
+
+## Our Burger Feast: the first still life (2026-12-03, LIVE)
+
+Spot `ba3114b5-…` (KFC Rockingham Beach): James + his mate's usual KFC order as a life-size table-top spot for AR.
+Work notes in its `layout.md`; every item is a bespoke script on `bespoke/foodkit.py`.
+
+246. **A still life is an exterior with `site.ground.finish: "none"`** (CONTRACTS.md 6.9), not a new kind: the scene,
+   check-scene, push and viewer paths all stay the exterior ones. The plate becomes a shadow catcher in a `bake_only`
+   collection (contact shadows + bounce in the bake, transparent hero), the GLB carries no ground, and `size` may drop
+   to 0.2 m. Reason: in AR at life size a 2 m plate would cover the real table; the food has to stand on it.
+247. **Spot page for a still life**: no walk-in (a 1.55 m walker in a 30 cm scene), AR life size only (1:20 of a meal
+   is 3 cm). `isStillLife(scene)` in `lib/spots.js`; ArEntry takes `scales`.
+248. **`bake.mjs --density`** (texels per metre for weight-1 faces, default 110). Food at 3000 on a 4096 atlas:
+   12.9 k islands, 2934 tx/m, room.glb 6.7 MB, map.glb 1.5 MB, ~210 k triangles.
+249. **Food under AgX**: lit food goes pastel (AgX desaturates bright saturated colour), so sampled photo colours are
+   pushed one or two notches deeper and more saturated, with `style.exposure` −0.35 and no clear coat on wide
+   surfaces (a coat mirrors the bright overcast world and pinks / greys the colour).
+250. **Crumb that bakes**: a fried coating is a slab (flattened icosphere, wavy outline, craggy displacement) with a
+   noise-warped Voronoi distance-to-edge pattern in colour + bump (unwarped, it reads as reptile scale), plus a few
+   hundred flat-shaded flakes for the silhouette. Detail in the texture is cheap; geometry crags at 6 fillets are not.
+251. **Glass over a baked liquid**: the PET shell gets `visible_shadow / visible_diffuse / visible_transmission`
+   False, otherwise the drink bakes olive seen through Cycles glass; the viewer draws the shell see-through anyway.
+252. **Packaging stays generic** (James's brief): red / white bands where the wordmarks run, an unlettered label and lid.
+

@@ -422,7 +422,8 @@ export function buildLayoutPreview(scene, building = null) {
     }
     if (sh) buildShellAny(kit, root, sh);
   }
-  if (scene.site?.ground) {
+  // a still life (finish none) has no plate: its things stand on the drafting table
+  if (scene.site?.ground && scene.site.ground.finish !== 'none') {
     const g = scene.site.ground;
     const [w, d] = g.size;
     root.add(kit.box('ground', [-w / 2, -0.1, -d / 2], [w / 2, 0, d / 2], g.color || GROUND_COLOURS[g.finish] || GROUND_COLOURS.paving));

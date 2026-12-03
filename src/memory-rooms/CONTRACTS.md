@@ -477,6 +477,18 @@ multi-level plan uses (pure; `building-selftest.mjs` checks it on 12B Fletcher a
   minimap. A peer's state is still `p: [x, 0, z]` (the receiver puts it on its own ground).
 - Phones (`(pointer: coarse)`) get the lighter tier (shorter plant distances, coarser terrain LOD).
 
+### 6.9 Still lifes: `site.ground.finish: "none"` (2026-12-03)
+
+A spot of small things on a table (a meal, a gift), modelled at life size in metres. First one: "Our Burger Feast".
+- scene.json: `kind: "exterior"`, `site.ground: { finish: "none", size: [w, d] }` (size may be as small as 0.2 m; it
+  only frames the viewer). No plate is built: `shell.build_still_life_catcher` puts a wide plain table top in its own
+  `bake_only` collection (never under `room`, so never UV'd, baked or exported) as a Cycles shadow catcher, so the bake
+  gets contact shadows + bounce and the hero shows the shadows on transparent film. The GLB has no `ground` node.
+- Bake small things denser: `bake.mjs <id> --atlas 4096 --density 3000` (texels per metre; the default 110 is a room).
+- Viewer: 5 cm drafting grid (10 cm lines) when the scene spans < 1.5 m; the orbit target floor is
+  `min(0.2, height / 2)` above the base. Spot page (`lib/spots.js isStillLife`): no walk-in; AR offers life size only
+  ("At its real size, on the table in front of you"), so Quick Look / WebXR stand it on the real table at 1:1.
+
 ## 7. Collections (2026-11-25)
 
 A collection groups spots and whole places ("Joe's House", "USA 2026"), in the list and on the map. In code,

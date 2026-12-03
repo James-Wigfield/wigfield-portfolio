@@ -714,6 +714,7 @@ export const COPY = {
     tabletopHint: 'A 1:20 model on a table, roof off',
     life: 'Life size',
     lifeHint: 'The room at 1:1, so you can stand in it',
+    lifeStillHint: 'At its real size, on the table in front of you',
     quickLookLabel: (scale, title) => `See ${title} ${scale === 'life' ? 'at life size' : 'on a table'} in AR`,
     preparing: 'Preparing the 3D file…',
     prepareFailed: "Couldn't prepare the 3D file. Try again.",

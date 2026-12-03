@@ -352,7 +352,8 @@ def main():
 
     # exteriors: for the photo renders only, the site's ground runs on to the horizon (never baked/exported)
     horizon = None
-    if kind == "exterior":
+    # (a still life, finish "none", has its shadow catcher instead: no horizon)
+    if kind == "exterior" and scene["site"]["ground"].get("finish") != "none":
         photo = bpy.data.collections.new("photo_only")
         bl_scene.collection.children.link(photo)
         g = scene["site"]["ground"]

@@ -3,7 +3,7 @@
    /memories map shows: renders/marker.png (the hero trimmed to its content, 240 px: lib/marker.mjs)
    and map.glb (room.glb with 512 px textures, meshopt-compressed: lib/mapModel.mjs).
 
-     node tools/memory-rooms/bake.mjs <spotId | work dir> [--atlas 2048] [--samples 256] [--empty]
+     node tools/memory-rooms/bake.mjs <spotId | work dir> [--atlas 2048] [--samples 256] [--density 110] [--empty]
 
    --empty (building levels): also bake the structure with the furniture hidden → room-empty.glb (texture only).
 
@@ -32,7 +32,7 @@ if (!fs.existsSync(path.join(dir, 'room.blend'))) {
 const t0 = Date.now();
 const res = spawnSync(
   BLENDER,
-  ['-b', '--factory-startup', '--python', path.join(REPO, 'tools/memory-rooms/blender/bake_export.py'), '--', '--blend', path.join(dir, 'room.blend'), '--out', dir, '--atlas', opt('--atlas', '2048'), '--samples', opt('--samples', '256'), ...(args.includes('--empty') ? ['--empty'] : [])],
+  ['-b', '--factory-startup', '--python', path.join(REPO, 'tools/memory-rooms/blender/bake_export.py'), '--', '--blend', path.join(dir, 'room.blend'), '--out', dir, '--atlas', opt('--atlas', '2048'), '--samples', opt('--samples', '256'), ...(opt('--density', '') ? ['--density', opt('--density', '')] : []), ...(args.includes('--empty') ? ['--empty'] : [])],
   { cwd: REPO, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 },
 );
 const out = `${res.stdout || ''}${res.stderr || ''}`;
