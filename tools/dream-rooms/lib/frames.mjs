@@ -11,8 +11,8 @@
        still black or white then, so the picture shows the place);
      · `dissolve.png` as the dissolve's white comes in (at 0.6: the peak itself is pure white);
      · `wake.png` once his line is on the white.
-   Resolves at `woken` or the timeout. When a token is given (default: DREAMS_PASSWORD,
-   then PORTAL_PASSWORD, from the repo's .dev.vars) it first opens the origin and sets
+   Resolves at `woken` or the timeout. When a token is given (default: the DREAMS_PASSWORD
+   env var, then DREAMS_PASSWORD / PORTAL_PASSWORD from the repo's .dev.vars) it first opens the origin and sets
    localStorage['dr:token']. Prints ids, file names and numbers only (decision 14). */
 
 import fs from 'node:fs';
@@ -62,7 +62,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export async function captureFrames({ url, outDir, timeoutS = 240, width = 1280, height = 800, token, mobile = false, onPoll = null }) {
   fs.mkdirSync(outDir, { recursive: true });
-  const tok = token === undefined ? devToken() : token;
+  // the env wins (a deployed site's password), as in lib/api.mjs; then .dev.vars
+  const tok = token === undefined ? process.env.DREAMS_PASSWORD || devToken() : token;
   const browser = await launch({ width, height, mobile });
   const frames = [];
   let errors = [];

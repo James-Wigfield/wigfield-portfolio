@@ -131,3 +131,11 @@ Each entry: the decision, why, and how to change it. The spec is `src/components
     - the corridor kit has no tubes, so its unseen changes are signs and doors only.
 
     These are good next asks.
+
+## First real render on the live site (2026-11-29)
+
+71. **Frames on a deployed site:** `lib/frames.mjs` took its token only from `.dev.vars`, so `build.mjs --draft` against the live site captured 0 frames (2 errors). It now takes the `DREAMS_PASSWORD` env var first, like `lib/api.mjs`.
+72. **Swap targets in a bespoke module:** `checkWorld` (and so the live Worker) only accepts a swap on a declared prop or standard surface, so a P_ mesh built by `ctx.prop_mesh` can't be swapped as the kit docs suggest. Workaround used: declare the prop in world.json with a placeholder kit (`chair`, or `coat` for clothes), build it in the bespoke script, and remove its id from `module["props"]` at the end of `build()` so `build_props` skips it. A proper fix (a `bespoke` prop kit in the schema + validator) needs a Worker deploy.
+73. **Outdoor bespoke modules:** `atlasEstimate` prices the module box as a closed room, so an outdoor box must stay small (about 16 x 6 x 16 passes). Build the walkable part inside it and let ground, slopes and sky things spill outside (bespoke "outside the box" warnings only). Light it with a context-role dome (`mb.group(key, w, role="context")`, inward faces, emissive in the fog colour): it gives sourceless sky light in the bake and a sky in the stills, and is never exported. Keep the walker on top with a closed ring of geometry in the 0.15–1.7 m band (a railing, a bed kerb); the grid can't walk slopes.
+74. **Stills ignore swaps:** every P_ prop renders in the stills (a `show` target and its `hide` twin both appear), so pick still cameras that don't look at overlapping swap pairs.
+75. **Seeing down a hill:** from a flat hilltop, things below the brow hide behind it. Keep the arrival near the downhill edge, keep that edge low, and make the slope fall steeply first (concave).
