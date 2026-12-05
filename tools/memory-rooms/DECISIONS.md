@@ -566,6 +566,24 @@ Spot `3922493f-…`, room `library-hallway`; work notes in its `layout.md`.
 241. **A new version of a spot hides the old one when it goes live** (James, 2026-11-26): v1 Point Peron is hidden,
    not deleted, once v2 is live.
 
+## SafeStyle HQ: the Main Floor + the Lunch Room joined (2026-12-03, LIVE)
+
+242. **A place traced from photos + OpenStreetMap, no plan** (`memory-rooms-work/b-ab34452e-…/trace.py`): the plan
+   frame IS the already-rendered Lunch Room's v1 frame (room origin pinned [0, 0]) so its 67 pieces keep their
+   numbers; the outline / length / geo come from OSM way 1296989751 (15.6 × 36.1 m at the capture GPS). Only the two
+   captured rooms are walled; the rest of the footprint is open slab (nothing invented).
+243. **Joining a rendered box spot whose bespoke trims `wall_*` meshes**: `gable_roof` would cut the building's
+   `wall__*` walls (same prefix), so the merge swaps it for `roof_frame` (trusses + gable glazing as free pieces,
+   walls untouched) and the gable becomes the room ceiling in building.json. check-scene tests a box's corners and
+   `at` against a raking ceiling: a roof-hugging piece gets a ridge-strip `footprint` and a box top at the ceiling
+   over its `at`.
+244. **Pro photos with straightened verticals** = pinhole, pitch 0, principal point shifted to row cy. Fitted per
+   photo (VPs + a joint fit on the partition); scene cameras pitch to the centre ray (no shift in the schema), the
+   compare renders use Blender `shift_y` (`09494d63-…/fit/mfcams.py`) so the overlay is exact.
+245. **build_building honours `style.exposure`** (it passed only the mood to `auto_exposure`): a level whose
+   three-quarter view is mostly unlit slab metered +1.69 EV and baked the interiors washed out; SafeStyle HQ uses
+   mood overcast (no navy outer walls, DECISIONS 182) and −0.7. Builder change, uncommitted.
+
 ## Our Burger Feast: the first still life (2026-12-03, LIVE)
 
 Spot `ba3114b5-…` (KFC Rockingham Beach): James + his mate's usual KFC order as a life-size table-top spot for AR.

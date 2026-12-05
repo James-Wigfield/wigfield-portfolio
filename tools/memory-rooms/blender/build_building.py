@@ -1306,7 +1306,7 @@ def main():
         BR.set_hidden(hide, True)
         bl_scene.render.film_transparent = True
         bl_scene.render.resolution_x, bl_scene.render.resolution_y = BR.res_for(4 / 3, args.res)
-        exp_rep = lighting.auto_exposure(bl_scene, tq, lv_dir / "renders", {"style": {"mood": mood}})
+        exp_rep = lighting.auto_exposure(bl_scene, tq, lv_dir / "renders", {"style": {"mood": mood, "exposure": float((b.get("style") or {}).get("exposure", 0.0))}})
         BR.set_hidden(hide, False)
 
         meta = {"kind": "interior", "building": b.get("id"), "level": lid,
